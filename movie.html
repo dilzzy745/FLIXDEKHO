@@ -1056,6 +1056,42 @@ async function tvShow(id, run) {
 
   if (run !== page) return;
   $("#app").innerHTML = pageHtml;
+  /* ---------- EPISODES (TV) — working click ---------- */
+const epsBox = document.getElementById("eps");
+if (epsBox) {
+  const seasonSel = document.createElement("select");
+  seasonSel.className = "season-select";
+  seasonSel.innerHTML = seasons.map(s =>
+    `<option value="${s.season_number}" ${s.season_number === initialSeason ? "selected" : ""}>Season ${s.season_number}</option>`
+  ).join("");
+  epsBox.innerHTML = "";
+  epsBox.appendChild(seasonSel);
+  const list = document.createElement("div");
+  list.className = "eps";
+  list.id = "epList";
+  epsBox.appendChild(list);
+
+  const playHref = (season, episode) =>
+    `play.html?type=tv&id=${seriesId}&season=${season}&episode=${episode}`;
+
+  const loadSeason = async (seasonNumber) => {
+    list.innerHTML = `<div class="note">Loading episodes…</div>`;
+    try {
+      const s = await get(`/tv/${seriesId}/season/${seasonNumber}`);
+      if (!s.episodes?.length) { list.innerHTML = `<div class="note">No episodes found.</div>`; return; }
+      list.innerHTML = s.episodes.map(e => `
+        <a class="ep" href="${playHref(seasonNumber, e.episode_number)}" role="button" tabindex="0">
+          <span class="th">${e.still_path ? `<img loading="lazy" src="${tm(e.still_path, "w300")}" alt="">` : ""}</span>
+          <span class="ep-copy"><b>E${e.episode_number} · ${esc(e.name || "")}</b><small>${esc(e.overview || "")}</small></span>
+        </a>`).join("");
+    } catch {
+      list.innerHTML = `<div class="note">Episodes could not be loaded.</div>`;
+    }
+  };
+
+  seasonSel.onchange = e => loadSeason(Number(e.target.value));
+  loadSeason(initialSeason);
+}
   updateDownloadSeason(initialSeason);
 
   const box = document.getElementById("eps");
