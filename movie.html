@@ -585,35 +585,42 @@ header{z-index:40}#find{z-index:35;padding-top:80px}.tabs{z-index:45}.scrim{z-in
 }
 
 
-/* Premium detail-page actions and content */
-.download-icon-btn{display:inline-flex!important;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 44px;border:1px solid #ffffffb8;border-radius:12px;background:rgba(255,255,255,.13);color:#fff;text-decoration:none;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 28px #0007,inset 0 1px 0 #ffffff35;transition:transform .2s ease,background .2s ease,border-color .2s ease;}
-.download-icon-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.download-icon-btn:hover,.download-icon-btn:focus-visible{background:#fff;color:#101116;border-color:#fff;transform:translateY(-2px);outline:none}
-.acts .download-icon-btn{margin-left:2px;position:relative;z-index:4}
-.tv-download-fallback{display:flex;align-items:center;gap:11px;padding:18px clamp(16px,4vw,64px);color:#fff;font-weight:650}
-.tv-download-fallback small{color:#aeb4c3;font-size:12px;font-weight:400}
-.detail-page .hero{position:relative;isolation:isolate}
-.detail-page .viewport{aspect-ratio:100/112}
-.detail-page .slide{border-radius:0 0 22px 22px}
-.detail-page .slide:after{border:0;border-radius:inherit}
-.detail-page .slide .shade{background:linear-gradient(180deg,#05060a08 18%,#05060a22 42%,#08090df2 100%)}
-.detail-page .info{left:clamp(18px,5vw,76px);right:clamp(18px,5vw,76px);bottom:clamp(28px,7vw,74px);text-align:left;max-width:850px}
-.detail-page .teams{font-size:clamp(30px,6vw,66px);letter-spacing:-.045em;text-shadow:0 4px 28px #0009}
-.detail-page .desc{max-width:65ch;color:#e0e2e8;line-height:1.55;text-shadow:0 2px 12px #000}
-.detail-page .acts{justify-content:flex-start;align-items:center;gap:12px}
-.detail-page .acts .watch{width:auto;min-width:150px;min-height:44px;border-radius:10px;padding:0 22px}
-.detail-page .mv.mvp{max-width:1440px!important;margin:0 auto;padding-top:24px;padding-bottom:64px}
-.detail-page .mv.mvp h3{margin:30px 0 14px;font-size:clamp(18px,2vw,23px);letter-spacing:-.02em}
-.detail-page .mv.mvp .meta{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 20px;color:#aeb4c3;font-size:13px}
-.detail-page .mv.mvp .meta>*{padding:7px 11px;border:1px solid #ffffff17;border-radius:999px;background:#ffffff09}
-.detail-page .mv.mvp .meta b{color:#ffd36a;background:#ffd36a12;border-color:#ffd36a30}
-.detail-page .mv.mvp .story{max-width:80ch;color:#d4d7df;font-size:clamp(14px,1.2vw,16px);line-height:1.8}
-.detail-page .mv.mvp .chips span{display:inline-flex;padding:7px 12px;margin:0 7px 8px 0;border:1px solid #ffffff20;border-radius:999px;background:#ffffff0b;color:#d8dbe3;font-size:12px}
-.detail-page .mv.mvp .people>div{background:linear-gradient(145deg,#ffffff0c,#ffffff04);border:1px solid #ffffff12;border-radius:14px;padding:9px}
-.detail-page .mv.mvp .auto-trailer{overflow:hidden;border:1px solid #ffffff1a;border-radius:18px;box-shadow:0 18px 50px #0006}
-@media(min-width:768px){.detail-page .viewport{aspect-ratio:16/8.5}.detail-page .slide{border-radius:0 0 26px 26px}.detail-page .slide .shade{background:linear-gradient(90deg,#05060aee 0%,#05060a9c 38%,#05060a12 76%),linear-gradient(180deg,#05060a00 48%,#08090df2 100%)}.detail-page .info{width:min(52%,820px);bottom:13%}.detail-page .desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.detail-page .mv.mvp{padding-top:30px}}
-@media(max-width:480px){.download-icon-btn{width:42px;height:42px;flex-basis:42px;border-radius:11px}.detail-page .info{bottom:7%}.detail-page .desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}.detail-page .acts .watch{min-width:132px}}
-
+/* ===== premium layer ===== */
+:root{--acc:#ff5a0a;--gold:#ffc56b;--line:#ffffff17}
+body{background:radial-gradient(900px 600px at 100% 35%,#ff5a0a14,transparent 70%),radial-gradient(800px 600px at 0 75%,#2563ff12,transparent 70%),#07080c}
+::selection{background:var(--acc);color:#fff}
+header.scrolled{background:#090a10cc;backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 1px 0 var(--line)}
+.mvp h3:before,.shead h2:before{background:linear-gradient(var(--gold),var(--acc));box-shadow:0 0 14px var(--acc)}
+.mvp .story{padding:16px 18px;border-radius:16px;background:#ffffff08;box-shadow:inset 0 0 0 1px var(--line)}
+.mvp .prov a,.mvp #reviews .box{border-radius:14px;background:#ffffff0a;box-shadow:inset 0 0 0 1px var(--line);padding:10px 14px}
+.mvp .people img{box-shadow:0 0 0 2px #07080c,0 0 0 3px #ffc56b80}
+.mv input,.mv select,.mv textarea{border:1px solid var(--line);border-radius:12px;background:#0f121b}
+.mv :is(input,select,textarea):focus{border-color:var(--acc);box-shadow:0 0 0 4px #ff5a0a26}
+.auto-trailer{border-radius:18px;overflow:hidden;box-shadow:0 24px 60px -24px #000,0 0 0 1px var(--line)}
+.pc .art{transition:transform .3s,box-shadow .3s}
+.pc:hover .art,.pc:focus-visible .art{transform:translateY(-6px);box-shadow:0 18px 34px -12px #ff5a0a80,inset 0 0 0 1px #ffc56b90}
+footer{border-top:1px solid var(--line);margin-top:30px;text-align:center}
+/* ===== download button ===== */
+.dl-card{margin:30px 0;padding:22px;border-radius:24px;background:linear-gradient(140deg,#ff5a0a1f,#ffffff08 45%,#ffc56b12);box-shadow:inset 0 0 0 1px var(--line),0 30px 60px -35px #000}
+.mvp .dl-card h3{margin:0 0 6px}
+.dl-card p{margin:0 0 16px;color:#b9bfce;font-size:13px}
+a.dlx{position:relative;display:flex;align-items:center;gap:14px;width:100%;max-width:420px;padding:10px 18px 10px 10px;border-radius:999px;color:#fff;text-decoration:none;isolation:isolate;overflow:hidden;box-shadow:0 14px 34px -12px #ff5a0acc;transition:transform .2s,box-shadow .2s}
+.dlx:before{content:"";position:absolute;z-index:-2;left:50%;top:50%;width:130%;aspect-ratio:1;translate:-50% -50%;background:conic-gradient(#ff5a0a,#7a1e00,#ff5a0a,#ffe3ad,#ff5a0a);animation:dlspin 4s linear infinite}
+.dlx:after{content:"";position:absolute;z-index:-1;inset:2px;border-radius:inherit;background:linear-gradient(180deg,#ffffff26,transparent 45%),linear-gradient(100deg,#2a0f05,#b93a00)}
+.dlx:hover{transform:translateY(-3px);box-shadow:0 22px 44px -14px #ff5a0a}
+.dlx:active{transform:scale(.97)}
+.dlx:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.dlx .logo{flex:0 0 56px;height:56px}
+.dlx .arrow-d{animation:dldrop 1.8s ease-in-out infinite}
+.dlx:active .arrow-d{animation-duration:.45s}
+.dlx .txt{flex:1;line-height:1.3}
+.dlx b{display:block;font-size:17px;font-weight:700}
+.dlx small{display:block;font-size:12px;color:#ffe3c9}
+.dlx .go{width:20px;height:20px;transition:transform .2s}
+.dlx:hover .go{transform:translateX(4px)}
+@keyframes dlspin{to{rotate:1turn}}
+@keyframes dldrop{0%,100%{transform:translateY(-3px)}55%{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.dlx:before,.dlx .arrow-d{animation:none}}
 </style></head><body>
 <header>
   <button class="menu" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
@@ -685,6 +692,7 @@ function post(e, id) {
 }
 
 
+const dlButton = (href, title, id="") => `<a ${id?`id="${id}"`:""} class="dlx" href="${href}"><svg class="logo" viewBox="0 0 56 56" aria-hidden="true"><defs><linearGradient id="dlg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0cf"/><stop offset="1" stop-color="#ffab3d"/></linearGradient></defs><circle cx="28" cy="28" r="27" fill="url(#dlg)"/><circle cx="28" cy="28" r="22" fill="none" stroke="#5a1c00" stroke-width="3" stroke-dasharray="3 5.6"/><circle cx="28" cy="28" r="17" fill="#1d0a03"/><path class="arrow-d" d="M25 18h6v9h5l-8 9-8-9h5z" fill="url(#dlg)"/><path d="M20 39h16" stroke="#ff7a2b" stroke-width="3" stroke-linecap="round"/></svg><span class="txt"><b>${title}</b><small>View available links</small></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>`;
 const play = '<span class="ico"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span>';
 const saveBtn = m => { const has = read("list").some(x => x.id === m.id); return `<button class="watch plus" aria-label="${has ? "Remove from my list" : "Add to my list"}" onclick="toggle(this,${Number(m.id)})">${has ? "✓" : "+"}</button>`; };
 const known = {};
@@ -695,7 +703,7 @@ function toggle(b, id) {
 }
 const titleArt = m => { const l = m.images?.logos?.find(x => x.file_path.endsWith(".png")); return l ? `<h1 class="teams" style="--k:1"><img class="tlogo" src="${tm(l.file_path,"w500")}" alt="${esc(m.title)}"></h1>` : `<h1 class="teams" style="--k:1">${esc(m.title)}</h1>`; };
 const extras = {append_to_response:"videos,images", include_image_language:"en,hi,null"};
-const slideHtml = (m, label, action, downloadHref = "") => `<article class="slide" data-t="live" data-trailer="${esc(m.videos?.results.find(v => v.site === "YouTube" && v.type === "Trailer")?.key || "")}"><picture><source media="(orientation:landscape), (min-width:768px)" srcset="${tm(m.backdrop_path,"w1280")}"><img class="poster" src="${tm(m.poster_path,"w780")}" alt="${esc(m.title)}"></picture><div class="shade"></div><div class="info"><span class="tag" style="--k:0"><i></i>TRENDING</span>${titleArt(m)}<p class="series" style="--k:2">${esc(m.release_date?.slice(0,4))}</p><p class="status" style="--k:3">★ ${Number(m.vote_average).toFixed(1)} / 10</p><p class="desc">${esc(m.overview)}</p><div class="acts" style="--k:4"><button class="watch" onclick="${action}">${play}${label}</button>${downloadHref ? `<a class="download-icon-btn" href="${downloadHref}" aria-label="Download" title="Download" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg></a>` : ""}${saveBtn(m)}</div></div></article>`;
+const slideHtml = (m, label, action) => `<article class="slide" data-t="live" data-trailer="${esc(m.videos?.results.find(v => v.site === "YouTube" && v.type === "Trailer")?.key || "")}"><picture><source media="(orientation:landscape), (min-width:768px)" srcset="${tm(m.backdrop_path,"w1280")}"><img class="poster" src="${tm(m.poster_path,"w780")}" alt="${esc(m.title)}"></picture><div class="shade"></div><div class="info"><span class="tag" style="--k:0"><i></i>TRENDING</span>${titleArt(m)}<p class="series" style="--k:2">${esc(m.release_date?.slice(0,4))}</p><p class="status" style="--k:3">★ ${Number(m.vote_average).toFixed(1)} / 10</p><p class="desc">${esc(m.overview)}</p><div class="acts" style="--k:4"><button class="watch" onclick="${action}">${play}${label}</button>${saveBtn(m)}</div></div></article>`;
 const arrow = (cls, d) => `<button class="arrow ${cls}" aria-label="${cls}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="${d}"/></svg></button>`;
 const arrows = arrow("prev","m15 5-7 7 7 7") + arrow("next","m9 5 7 7-7 7");
 function carousel() {
@@ -908,8 +916,7 @@ async function movie(id, run) {
   const vid = m.videos.results.find(v => v.site === "YouTube" && v.type === "Trailer");
   const where = m["watch/providers"].results[REGION];
   const names = [...new Set([...(where?.flatrate||[]), ...(where?.rent||[])].map(p => p.provider_name))];
-  document.body.classList.add("detail-page");
-  $("#app").innerHTML = banner(slideHtml(m, "Play Now", "return;", `movie-download.html?type=movie&id=${Number(m.id)}`)) + `
+  $("#app").innerHTML = banner(slideHtml(m, "Play Now", "return;")) + `
   <div class="mv mvp">
   <p class="meta"><b>★ ${Number(m.vote_average).toFixed(1)}</b><span>${esc(m.release_date?.slice(0,4))}</span>${m.runtime ? `<span>${Math.floor(m.runtime/60)}h ${m.runtime%60}m</span>` : ""}<span>${esc((m.original_language||"").toUpperCase())}</span></p>
 
@@ -917,6 +924,8 @@ async function movie(id, run) {
   <p class="chips">${m.genres.map(g => `<span>${esc(g.name)}</span>`).join("")}</p>
   <h3 id="trailer">Trailer</h3>${vid ? (location.protocol === "file:" ? player(vid.key) : `<div class="auto-trailer"><iframe id="autoTrailer" src="https://www.youtube.com/embed/${encodeURIComponent(vid.key)}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&loop=1&playlist=${encodeURIComponent(vid.key)}" title="Trailer preview" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`) : "<p>No trailer available.</p>"}
   <h3>Where to watch</h3><div class="prov">${[...new Map([...(where?.flatrate||[]), ...(where?.rent||[])].map(p => [p.provider_id, p])).values()].map(p => `<a href="#ott/${Number(p.provider_id)}"><img src="${tm(p.logo_path,"w154")}" alt="">${esc(p.provider_name)}</a>`).join("") || "<p>No streaming listing found yet.</p>"}</div>
+
+  <section class="dl-card"><h3>Download</h3><p>Links come from an external, unverified source.</p>${dlButton(`movie-download.html?type=movie&id=${Number(m.id)}`, "Download movie")}</section>
 
   <h3>Cast</h3><div class="people">${m.credits.cast.slice(0,14).map(c => `<div><span>${c.profile_path ? `<img loading="lazy" src="${tm(c.profile_path,"w342")}" alt="">` : ""}</span><b>${esc(c.name)}</b><small>${esc(c.character)}</small></div>`).join("")}</div>
   <h3>Reviews</h3><form onsubmit="post(event,${Number(m.id)})"><input name="n" required placeholder="Your name" aria-label="Your name"><select name="s" aria-label="Score">${[10,9,8,7,6,5,4,3,2,1].map(n => `<option value="${n}">${n}/10</option>`).join("")}</select><textarea name="t" required rows="3" placeholder="What did you think?" aria-label="Review"></textarea><button class="watch">Post review</button></form><div id="reviews"></div></div>
@@ -933,24 +942,30 @@ async function tvShow(id, run) {
     const seasonNumber = Number.isInteger(Number(season)) && Number(season) >= 0 ? Number(season) : 1;
     return `movie-download.html?type=tv&id=${seriesId}&season=${seasonNumber}`;
   };
-  const downloadFallback = season => `<div class="tv-download-fallback"><a class="download-icon-btn" href="${downloadHref(season)}" aria-label="Download" title="Download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg></a><span>Download</span></div>`;
+  const downloadPanel = season => `
+    <section class="tv-download-panel dl-card">
+      <h3>Download</h3>
+      <p>Get available download links for this web series.</p>
+      ${dlButton(downloadHref(season), "Download series", "tvDownloadButton")}
+      <p id="tvDownloadStatus" style="color:#aeb4c3;font-size:12px;margin:10px 0 0">Download page is ready.</p>
+    </section>`;
 
   // Render the button immediately. It stays visible even if the TV metadata request fails.
-  $("#app").innerHTML = `<div class="mv mvp">${downloadFallback(1)}<p class="story">Loading series details…</p></div>`;
+  $("#app").innerHTML = `<div class="mv mvp">${downloadPanel(1)}<p class="story">Loading series details…</p></div>`;
 
   let m;
   try {
     m = await get("/tv/" + seriesId, {append_to_response:"videos,credits,similar,watch/providers,images"});
   } catch (err) {
     if (run !== page) return;
-    const fallback = document.querySelector(".tv-download-fallback");
-    if (fallback) fallback.insertAdjacentHTML("beforeend", `<small>Series details could not be loaded.</small>`);
+    const status = document.getElementById("tvDownloadStatus");
+    if (status) status.textContent = "Series details could not be loaded. The download button is still available.";
     return;
   }
   if (run !== page) return;
   if (!m || typeof m !== "object") {
-    const fallback = document.querySelector(".tv-download-fallback");
-    if (fallback) fallback.insertAdjacentHTML("beforeend", `<small>Series details are unavailable.</small>`);
+    const status = document.getElementById("tvDownloadStatus");
+    if (status) status.textContent = "Series details are unavailable. The download button is still available.";
     return;
   }
 
@@ -966,15 +981,16 @@ async function tvShow(id, run) {
   const initialSeason = first ? Number(first.season_number) : 1;
 
   const updateDownloadSeason = season => {
-    const button = document.getElementById("detailDownloadButton");
+    const button = document.getElementById("tvDownloadButton");
     if (button) button.href = downloadHref(season);
   };
 
   let pageHtml;
   try {
-    pageHtml = banner(slideHtml(m, "Play Now", "document.getElementById('eps')?.scrollIntoView({behavior:'smooth'})", downloadHref(initialSeason))) + `
+    pageHtml = banner(slideHtml(m, "Play Now", "document.getElementById('eps')?.scrollIntoView({behavior:'smooth'})")) + `
     <div class="mv mvp">
       <p class="meta"><b>★ ${Number(m.vote_average || 0).toFixed(1)}</b><span>${esc(m.first_air_date?.slice(0,4) || "")}</span><span>${esc(m.number_of_seasons || seasons.length)} seasons</span></p>
+      ${downloadPanel(initialSeason)}
       <section id="eps" aria-live="polite"><h3>Episodes</h3><div class="eps-loading">Loading episodes…</div></section>
       <p class="story">${esc(m.overview || "")}</p>
       <p class="chips">${(m.genres || []).map(g => `<span>${esc(g.name)}</span>`).join("")}</p>
@@ -983,16 +999,13 @@ async function tvShow(id, run) {
     </div>`;
   } catch (err) {
     // Keep the already-rendered download panel if any optional page section cannot render.
-    $("#app").innerHTML = `<div class="mv mvp">${downloadFallback(initialSeason)}<p class="story">Some series details could not be displayed.</p></div>`;
+    $("#app").innerHTML = `<div class="mv mvp">${downloadPanel(initialSeason)}<p class="story">Some series details could not be displayed.</p></div>`;
     return;
   }
 
   if (run !== page) return;
-  document.body.classList.add("detail-page");
   $("#app").innerHTML = pageHtml;
   updateDownloadSeason(initialSeason);
-  const detailDownload = document.querySelector(".detail-page .download-icon-btn");
-  if (detailDownload) { detailDownload.id = "detailDownloadButton"; detailDownload.href = downloadHref(initialSeason); }
 
   const box = document.getElementById("eps");
   if (!box) return;
