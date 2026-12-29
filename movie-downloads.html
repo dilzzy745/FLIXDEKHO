@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Match Dekho | Download Links</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+<style>
+:root{--font:"Outfit","Segoe UI",system-ui,sans-serif;--orange:#f55505;--green:#16a34a}
+*{box-sizing:border-box}
+html,body,button,a{font-family:var(--font);font-synthesis:none;text-rendering:optimizeLegibility}
+body{margin:0;background:#08090d;color:#eee;-webkit-font-smoothing:antialiased;padding-bottom:64px}
+a{color:inherit;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:10;height:62px;display:flex;align-items:center;gap:14px;padding:0 20px;background:#08090df5;border-bottom:1px solid #ffffff12}
+.brand{font-weight:800;font-style:italic;font-size:22px;letter-spacing:-1px;color:#ff560e;text-decoration:none;display:flex;align-items:center}
+.brand img{display:block;height:44px;width:auto;max-width:220px;object-fit:contain}
+.back{margin-left:auto;color:#c8ccd8;text-decoration:none;font-weight:600;font-size:14px}
+.back:hover{color:var(--orange)}
+.wrap{padding:18px 4%;max-width:900px;margin:auto;display:grid;gap:16px}
+.title{font:700 clamp(20px,4vw,30px)/1.2 var(--font);margin:0}
+.meta{color:#9aa0b0;font-size:13px;margin:0}
+.card{background:linear-gradient(145deg,#ffffff17,#ffffff06);border:1px solid #ffffff1f;border-radius:16px;padding:16px}
+.hero{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.hero img{width:96px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#121620}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;background:var(--orange);color:#fff;font:700 13px var(--font);letter-spacing:.4px;text-transform:uppercase;min-height:42px;padding:0 18px;text-decoration:none;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:#ffffff18;color:#fff}
+.btn.green{background:linear-gradient(180deg,#22c55e,var(--green));box-shadow:0 8px 22px -8px #16a34a99}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.link{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:#121620;border:1px solid #1b1d25;border-radius:12px;padding:12px 14px}
+.link b{font:700 14px var(--font);color:#fff;display:block}
+.link small{display:block;color:#8b90a0;font-size:11px;margin-top:2px;word-break:break-all}
+.link .btn{min-height:36px;padding:0 14px;font-size:11px;border-radius:6px;background:linear-gradient(180deg,#3b82f6,#2563eb)}
+.link .btn:hover{filter:brightness(1.08)}
+.state{padding:24px;text-align:center;color:#9aa0b0}
+.state.err{color:#f88}
+.sk{display:grid;gap:10px}
+.sk i,.sk u{display:block;background:linear-gradient(105deg,#12151f 35%,#222737 50%,#12151f 65%) 0 0/300% 100%;animation:sh 3.4s ease-in-out infinite;border-radius:10px}
+.sk i{height:64px}
+.sk u{height:44px;width:100%}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-100% 0}}
+.tabs{display:none;position:fixed;z-index:30;background:#0b0d12f2;left:0;right:0;bottom:0;border-top:1px solid #ffffff14;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:#8b90a0;font:600 11px var(--font);cursor:pointer;padding:8px 4px;flex:1}
+.tabs svg{width:22px;height:22px}
+@media(orientation:portrait) and (max-width:1199px){.tabs{display:flex;justify-content:space-around}}
+@media(min-width:768px){.wrap{padding:28px 4%}.hero{grid-template-columns:140px 1fr}.hero img{width:140px}}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html" class="brand"><img src="https://imgh.in/host/bfpz0q" alt="MatchDekho"></a>
+  <a class="back" href="#" onclick="history.length>1?history.back():location.href='movie.html?id='+ID;return false">← Back</a>
+</header>
+
+<main id="app" class="wrap">
+  <div class="card state">Loading…</div>
+</main>
+
+<div class="tabs">
+  <button onclick="location.href='index.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Home</span></button>
+  <button onclick="location.href='index.html#list'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>My List</span></button>
+</div>
+
+<script>
+const PROXY = "https://movie-proxy.darkhumour2488.workers.dev";
+const TMDB_IMG = "https://image.tmdb.org/t/p/";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+
+const qs = new URLSearchParams(location.search);
+const ID = qs.get("id") || "";
+const INDEX = Number(qs.get("index") || "0");
+
+async function tmdbMovie(id) {
+  const r = await fetch(`${PROXY}/3/movie/${id}`, {headers:{"Accept":"application/json"}});
+  if (!r.ok) throw new Error(`TMDB ${r.status}`);
+  return r.json();
+}
+async function downloadLinks(id, index) {
+  const r = await fetch(`${PROXY}/download/${id}?index=${index}`, {headers:{"Accept":"application/json"}});
+  if (!r.ok) throw new Error(`Download ${r.status}`);
+  return r.json();
+}
+
+function loading() {
+  $("#app").innerHTML = `
+    <div class="card"><div class="sk"><i></i><u></u><u></u></div></div>
+    <div class="card state">Fetching download links…</div>`;
+}
+
+function render(payload, movie) {
+  const poster = movie?.poster_path ? `<img src="${TMDB_IMG}w342${movie.poster_path}" alt="">` : "";
+  const title = movie?.title || payload.title || "Movie";
+  const year = (movie?.release_date || "").slice(0,4);
+  const links = payload.links || [];
+
+  const heroCard = `
+    <div class="card">
+      <div class="hero">
+        ${poster}
+        <div>
+          <h1 class="title">${esc(title)}</h1>
+          <p class="meta">${esc(year)}${payload.matched_title ? " · matched: " + esc(payload.matched_title) : ""}</p>
+          <p class="meta" style="margin-top:6px">TMDB ID: <b>${esc(payload.tmdb_id)}</b></p>
+        </div>
+      </div>
+    </div>`;
+
+  const linksCard = links.length
+    ? `<div class="card">
+        <h2 style="margin:0 0 12px;font:700 16px var(--font)">Available downloads (${links.length})</h2>
+        <div style="display:grid;gap:10px">
+          ${links.map(l => `
+            <div class="link">
+              <div>
+                <b>${esc(l.label || "Download")}</b>
+                <small>${esc(l.url || "")}</small>
+              </div>
+              <a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">Open</a>
+            </div>`).join("")}
+        </div>
+      </div>`
+    : `<div class="card state">No download links found for this movie. The source may not have it yet.</div>`;
+
+  $("#app").innerHTML = heroCard + linksCard;
+}
+
+async function main() {
+  if (!ID || !/^\d+$/.test(ID)) {
+    $("#app").innerHTML = `<div class="card state err">Missing or invalid movie ID. Open a movie from the Home page and click Download.</div>`;
+    return;
+  }
+  loading();
+  try {
+    const [movie, payload] = await Promise.all([
+      tmdbMovie(ID).catch(() => null),
+      downloadLinks(ID, INDEX)
+    ]);
+    render(payload, movie);
+  } catch (e) {
+    $("#app").innerHTML = `
+      <div class="card state err">
+        Could not fetch download links.<br><small>${esc(e.message)}</small>
+      </div>
+      <div class="card">
+        <a class="btn ghost" href="movie.html?id=${esc(ID)}">← Back to movie</a>
+      </div>`;
+  }
+}
+
+main();
+</script>
+</body>
+</html>
