@@ -897,42 +897,57 @@ async function movie(id, run) {
 }
 
 async function tvShow(id, run) {
-  // Keep the series download entry visible even if the TMDB details request fails.
-  $("#app").innerHTML = detailSkeleton(true) + `<div class="mv mvp" id="tv-download-fallback"><h3>Download</h3><p style="color:#c8ccd8;font-size:14px;margin:0 0 14px">View available download information for this web series.</p><a class="watch" href="movie-download.html?type=tv&id=${Number(id)}">Download links</a></div>`;
-  let m;
-  try {
-    m = await get("/tv/" + id, {append_to_response:"videos,credits,similar,watch/providers,images"});
-  } catch (err) {
-    // Keep the always-visible download entry in place if the TV details API fails.
-    if (run === page) {
-      const fallback = document.getElementById("tv-download-fallback");
-      if (fallback) fallback.insertAdjacentHTML("beforeend", `<p class="live" style="margin-top:12px">Series details could not be loaded. You can still open the download page.</p>`);
-    }
-    return;
-  }
+  $("#app").innerHTML = detailSkeleton(true);
+  const m = await get("/tv/" + id, {append_to_response:"videos,credits,similar,watch/providers,images"});
   if (run !== page) return;
-  m.title=m.name; m.release_date=m.first_air_date; m._kind="tv"; known[m.id]=m;
-  const seasons=(m.seasons||[]).filter(x=>x.season_number>=0), first=seasons[0];
+  m.title = m.name;
+  m.release_date = m.first_air_date;
+  m._kind = "tv";
+  known[m.id] = m;
+  const seasons = (m.seasons || []).filter(x => x.season_number >= 0);
+  const first = seasons[0];
   const initialSeason = first ? first.season_number : 1;
-  $("#app").innerHTML=banner(slideHtml(m,"Play Now","document.getElementById('eps')?.scrollIntoView({behavior:'smooth'})"))+`
-  <div class="mv mvp"><p class="meta"><b>★ ${Number(m.vote_average).toFixed(1)}</b><span>${esc(m.first_air_date?.slice(0,4))}</span><span>${esc(m.number_of_seasons)} seasons</span></p>
-  <div class="tv-download-panel" style="margin:18px 0 24px;padding:18px;border:1px solid #ffffff25;border-radius:14px;background:#171b25"><h3 style="margin:0 0 10px">Download</h3><p style="color:#c8ccd8;font-size:14px;margin:0 0 14px">Get available download links for this web series.</p><a class="watch" id="tvDownloadButton" href="movie-download.html?type=tv&id=${Number(m.id)}&season=${Number(initialSeason)}">Download links</a></div>
-  <section id="eps" aria-live="polite"><h3>Episodes — select an episode to watch</h3><div class="eps-loading">Loading episodes…</div></section>
-  <p class="story">${esc(m.overview||"")}</p><p class="chips">${(m.genres||[]).map(g=>`<span>${esc(g.name)}</span>`).join("")}</p>
 
-  <h3>Cast</h3><div class="people">${(m.credits?.cast||[]).slice(0,14).map(c=>`<div><span>${c.profile_path?`<img loading="lazy" src="${tm(c.profile_path,"w342")}" alt="">`:""}</span><b>${esc(c.name)}</b><small>${esc(c.character)}</small></div>`).join("")}</div></div>`;
-  const box=document.getElementById("eps");
-  if(!first){box.innerHTML="<p>No episode information available for this title.</p>";return;}
-  const render=data=>`<div class="season-bar"><h3 style="margin:0">${esc(data.name||"Episodes")}</h3>${seasons.length>1?`<select class="season-select" id="episodeSeason" aria-label="Select season">${seasons.map(x=>`<option value="${x.season_number}" ${x.season_number===data.season_number?"selected":""}>${esc(x.name)}</option>`).join("")}</select>`:""}</div><div class="eps">${(data.episodes||[]).map(ep=>`<div class="ep"><span>${ep.still_path?`<img loading="lazy" src="${tm(ep.still_path,"w300")}" alt="">`:""}</span><div class="ep-copy"><b>Episode ${ep.episode_number}</b><small>${esc(ep.name)}</small></div></div>`).join("")||"<p>No episode information available.</p>"}</div>`;
-  try{
-    const data=await get(`/tv/${id}/season/${first.season_number}`);
-    if(run!==page||!box.isConnected)return;
-    box.innerHTML=render(data);
-    const sel=document.getElementById("episodeSeason");
-    if(sel)sel.onchange=async e=>{const sn=e.target.value;const download=document.getElementById("tvDownloadButton");if(download)download.href=`movie-download.html?type=tv&id=${Number(id)}&season=${Number(sn)}`;box.innerHTML="<h3>Loading season…</h3>";try{const d=await get(`/tv/${id}/season/${sn}`);if(run===page)box.innerHTML=render(d);}catch(err){box.innerHTML="<p>Could not load this season.</p>";}};
-  }catch(e){box.innerHTML="<p>Could not load episodes.</p>";}
-  carousel();rails();
+  $("#app").innerHTML = banner(slideHtml(m, "Play Now", "document.getElementById('eps')?.scrollIntoView({behavior:'smooth'})")) + `
+  <div class="mv mvp">
+    <p class="meta"><b>★ ${Number(m.vote_average).toFixed(1)}</b><span>${esc(m.first_air_date?.slice(0,4))}</span><span>${esc(m.number_of_seasons)} seasons</span></p>
+
+    <h3>Download</h3>
+    <p style="color:#c8ccd8;font-size:14px;margin:0 0 14px">Get available download links for this web series.</p>
+    <a class="watch" href="movie-download.html?type=tv&id=${Number(m.id)}&season=${Number(initialSeason)}">Download links</a>
+
+    <section id="eps" aria-live="polite"><h3>Episodes</h3><div class="eps-loading">Loading episodes…</div></section>
+    <p class="story">${esc(m.overview || "")}</p>
+    <p class="chips">${(m.genres || []).map(g => `<span>${esc(g.name)}</span>`).join("")}</p>
+    <h3>Cast</h3>
+    <div class="people">${(m.credits?.cast || []).slice(0,14).map(c => `<div><span>${c.profile_path ? `<img loading="lazy" src="${tm(c.profile_path,"w342")}" alt="">` : ""}</span><b>${esc(c.name)}</b><small>${esc(c.character)}</small></div>`).join("")}</div>
+  </div>`;
+
+  const box = document.getElementById("eps");
+  if (!first) { box.innerHTML = "<p>No episode information available for this title.</p>"; return; }
+  const render = data => `<div class="season-bar"><h3 style="margin:0">${esc(data.name || "Episodes")}</h3>${seasons.length > 1 ? `<select class="season-select" id="episodeSeason" aria-label="Select season">${seasons.map(x => `<option value="${x.season_number}" ${x.season_number === data.season_number ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>` : ""}</div><div class="eps">${(data.episodes || []).map(ep => `<div class="ep"><span>${ep.still_path ? `<img loading="lazy" src="${tm(ep.still_path,"w300")}" alt="">` : ""}</span><div class="ep-copy"><b>Episode ${ep.episode_number}</b><small>${esc(ep.name)}</small></div></div>`).join("") || "<p>No episode information available.</p>"}</div>`;
+  try {
+    const data = await get(`/tv/${id}/season/${first.season_number}`);
+    if (run !== page || !box.isConnected) return;
+    box.innerHTML = render(data);
+    const sel = document.getElementById("episodeSeason");
+    if (sel) sel.onchange = async e => {
+      const sn = e.target.value;
+      box.innerHTML = "<h3>Loading season…</h3>";
+      try {
+        const d = await get(`/tv/${id}/season/${sn}`);
+        if (run === page) box.innerHTML = render(d);
+      } catch (err) {
+        box.innerHTML = "<p>Could not load this season.</p>";
+      }
+    };
+  } catch (e) {
+    box.innerHTML = "<p>Could not load episodes.</p>";
+  }
+  carousel();
+  rails();
 }
+
 async function episodes(m, run) {
   const box = document.getElementById("eps");
   if (!box) return;
@@ -944,7 +959,6 @@ async function episodes(m, run) {
     const parts = (c.parts || []).slice().sort((a,b) => (a.release_date || "9999").localeCompare(b.release_date || "9999"));
     if (!parts.length) { box.remove(); return; }
 
-    // Group collection entries by release year as practical season buckets.
     const groups = new Map();
     parts.forEach((p,i) => {
       const season = p.release_date ? p.release_date.slice(0,4) : "Other";
