@@ -834,7 +834,7 @@ function replaceSection(id, markup, run) {
   old.classList.add("leaving");
   setTimeout(() => {
     if (run !== page || !old.isConnected) return;
-    old.outerHTML = markup ? markup.replace('<section ', '<section class="md-loaded" ') : "";
+    old.outerHTML = markup ? markup.replace('class="sec', 'class="md-loaded sec') : "";
   }, 220);
 }
 async function home(run) {
@@ -863,7 +863,7 @@ async function home(run) {
         const hero = document.querySelector(".md-hero-skel");
         if (hero) {
           const wrap = document.createElement("div");
-          wrap.innerHTML = banner(full.map(m=>slideHtml(m,"Play Now",`location.href="movie.html?id=${Number(m.id)}"`)).join(""));
+          wrap.innerHTML = banner(full.map(m=>slideHtml(m,"Play Now",`location.href='movie.html?id=${Number(m.id)}'`)).join(""));
           hero.classList.add("leaving");
           setTimeout(()=>{ if(run===page && hero.isConnected){ hero.replaceWith(wrap.firstElementChild); carousel(); } },220);
         }
