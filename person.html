@@ -1,0 +1,32 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Match Dekho | Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..800&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#08090d;color:#e4e6ec;font-family:Outfit,system-ui,sans-serif}a{color:inherit;text-decoration:none}header{display:flex;justify-content:space-between;align-items:center;padding:10px 4%}header img{height:44px}main{max-width:1100px;margin:auto;padding:8px 4% 40px;display:flex;flex-direction:column;gap:24px}h1,h2,p{margin:0}h2{font-size:18px;margin-bottom:12px;border-left:4px solid #f55505;padding-left:10px}.top{display:flex;gap:16px;align-items:flex-end}.top img{width:130px;border-radius:16px;background:#fff1}.mut{color:#9aa0b0;font-size:14px}.bio{line-height:1.7;white-space:pre-line}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px}.grid img,.grid i{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#11151e}.grid b{display:block;font-size:13px;margin-top:6px}.tags{display:flex;flex-wrap:wrap;gap:8px}.tags a,button{padding:9px 13px;border:1px solid #ffffff1c;border-radius:12px;background:#11151e;color:inherit;font:inherit;font-size:13px}</style></head><body>
+<header><a href="index.html"><img src="https://imgh.in/host/bfpz0q" alt="MatchDekho"></a><a href="index.html">Home</a></header><main id="app">Loading…</main>
+<script>
+const PROXY="https://movie-proxy.darkhumour2488.workers.dev",q=new URLSearchParams(location.search),app=document.getElementById("app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),tm=(p,s)=>"https://image.tmdb.org/t/p/"+s+p;
+const get=async(p,o={})=>{const r=await fetch(PROXY+"/3"+p+"?"+new URLSearchParams(o));if(!r.ok)throw Error(r.status);return r.json()};
+const card=x=>{const tv=x.media_type==="tv";return `<a href="${tv?"index.html#tv/":"movie.html?id="}${+x.id}">${x.poster_path?`<img loading="lazy" src="${tm(x.poster_path,"w342")}" alt="">`:"<i></i>"}<b>${esc(x.title||x.name)}</b><span class="mut">${esc((x.release_date||x.first_air_date||"").slice(0,4))} ${esc(x.role||"")}</span></a>`};
+const sec=(t,cls,h)=>h?`<section><h2>${t}</h2><div class="${cls}">${h}</div></section>`:"";
+const studios=list=>sec("Production companies","tags",list.map(c=>`<a href="person.html?company=${+c.id}">${esc(c.name)}</a>`).join(""));
+async function person(id){
+  const p=await get("/person/"+id,{append_to_response:"combined_credits,images"});
+  const all=new Map();
+  for(const x of [...p.combined_credits.cast,...p.combined_credits.crew]){const k=x.media_type+x.id,r=x.job||(x.character?"as "+x.character:""),old=all.get(k);if(old){if(r&&!old.role.includes(r))old.role+=", "+r}else all.set(k,{...x,role:r})}
+  const list=[...all.values()].sort((a,b)=>(b.release_date||b.first_air_date||"").localeCompare(a.release_date||a.first_air_date||""));
+  const made=list.filter(x=>/Producer/.test(x.role));
+  app.innerHTML=`<div class="top">${p.profile_path?`<img src="${tm(p.profile_path,"w342")}" alt="">`:""}<div><h1>${esc(p.name)}</h1><p class="mut">${esc(p.known_for_department||"")}</p><p class="mut">${p.birthday?"Born "+esc(p.birthday):""} ${esc(p.place_of_birth||"")}</p>${p.deathday?`<p class="mut">Died ${esc(p.deathday)}</p>`:""}</div></div>${p.biography?`<p class="bio">${esc(p.biography)}</p>`:""}${sec("Photos","grid",(p.images?.profiles||[]).slice(0,8).map(i=>`<img loading="lazy" src="${tm(i.file_path,"w342")}" alt="">`).join(""))}<div id="co"></div>${sec("Produced","grid",made.map(card).join(""))}${sec("All movies and series","grid",list.map(card).join(""))}`;
+  const top=[...(made.length?made:list)].sort((a,b)=>b.popularity-a.popularity).slice(0,10);
+  const full=await Promise.all(top.map(x=>get("/"+x.media_type+"/"+x.id).catch(()=>null)));
+  document.getElementById("co").innerHTML=studios([...new Map(full.flatMap(f=>f?.production_companies||[]).map(c=>[c.id,c])).values()]);
+}
+async function company(id){
+  const c=await get("/company/"+id);
+  app.innerHTML=`<div><h1>${esc(c.name)}</h1><p class="mut">${esc(c.headquarters||"")} ${esc(c.origin_country||"")}</p></div><section><h2>Movies and series</h2><div class="grid" id="list"></div></section><button id="more">Load more</button>`;
+  let n=0;const more=document.getElementById("more");
+  const load=async()=>{n++;const o={with_companies:id,sort_by:"popularity.desc",page:n};const [m,t]=await Promise.all([get("/discover/movie",o),get("/discover/tv",o)]);document.getElementById("list").insertAdjacentHTML("beforeend",[...m.results,...t.results.map(x=>({...x,media_type:"tv"}))].map(card).join(""));more.hidden=n>=Math.max(m.total_pages,t.total_pages)};
+  more.onclick=()=>load().catch(()=>more.textContent="Could not load. Try again");await load();
+}
+const id=+(q.get("id")||q.get("company"));
+(id?(q.has("company")?company(id):person(id)):Promise.reject()).catch(()=>app.textContent="This profile could not be loaded. Go to Home and try again.");
+</script></body></html>
