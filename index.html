@@ -1042,7 +1042,7 @@ async function tvShow(id, run) {
       <h3 style="margin:0">${esc(data.name || "Episodes")}</h3>
       ${seasons.length > 1 ? `<select class="season-select" id="episodeSeason" aria-label="Select season">${seasons.map(x => `<option value="${Number(x.season_number)}" ${Number(x.season_number) === Number(data.season_number) ? "selected" : ""}>${esc(x.name || ("Season " + x.season_number))}</option>`).join("")}</select>` : ""}
     </div>
-    <div class="eps">${(data.episodes || []).map(ep => `<div class="ep"><span>${ep.still_path ? `<img loading="lazy" src="${tm(ep.still_path,"w300")}" alt="">` : ""}</span><div class="ep-copy"><b>Episode ${ep.episode_number}</b><small>${esc(ep.name || "")}</small></div></div>`).join("") || "<p>No episode information available.</p>"}</div>`;
+    <div class="eps">${(data.episodes || []).map(ep => `<a class="ep" href="play.html?type=tv&id=${seriesId}&season=${Number(data.season_number)}&episode=${Number(ep.episode_number)}"><span>${ep.still_path ? `<img loading="lazy" src="${tm(ep.still_path,"w300")}" alt="">` : ""}</span><div class="ep-copy"><b>Episode ${ep.episode_number}</b><small>${esc(ep.name || "")}</small></div></a>`).join("") || "<p>No episode information available.</p>"}</div>`;
 
   const bindSeasonSelector = () => {
     const sel = document.getElementById("episodeSeason");
