@@ -165,25 +165,25 @@ const STREAMS = [
     url: ({ type, id, season, episode }) =>
       type === "tv"
         ? `https://bingeapi.st/embed/tv/${id}/${season}/${episode}`
-        : `https://rozgarlelo.modiplay.xyz/embed/tmdb/movie?id=${id}`
+        : `https://bingeapi.st/embed/movie/${id}`
   },
   {
     n: 3, name: "Stream 3", sandbox: true,
     url: ({ imdb }) => `https://hdplay4u.net/${imdb || ""}`
   },
   {
-    n: 4, name: "Stream 4", sandbox: true,
-    url: ({ type, id, season, episode }) =>
-      type === "tv"
-        ? `https://vidstuck.cc/embed/tv/${id}/${season}/${episode}?color=e50914&autoplay=false&back=false&progress=28`
-        : `https://vidstuck.cc/embed/movie/${id}?color=e50914&autoplay=false&back=false&progress=28`
-  },
-  {
-    n: 5, name: "Stream 5", sandbox: false,
+    n: 4, name: "Stream 4", sandbox: false,
     url: ({ type, id, season, episode }) =>
       type === "tv"
         ? `https://embed.vidrift.net/embed/tv/${id}/${season}/${episode}`
         : `https://embed.vidrift.net/embed/movie/${id}`
+  },
+  {
+    n: 5, name: "Stream 5", sandbox: true,
+    url: ({ type, id, season, episode }) =>
+      type === "tv"
+        ? `https://vidstuck.cc/embed/tv/${id}/${season}/${episode}?color=e50914&autoplay=false&back=false&progress=28`
+        : `https://vidstuck.cc/embed/movie/${id}?color=e50914&autoplay=false&back=false&progress=28`
   }
 ];
 
