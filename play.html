@@ -141,37 +141,49 @@ const state = {
   id: Number(q.get("id") || 0),
   season: Number(q.get("season") || 1),
   episode: Number(q.get("episode") || 1),
-  stream: Math.min(4, Math.max(1, Number(q.get("stream") || 1))),
+  stream: Math.min(5, Math.max(1, Number(q.get("stream") || 1))),
   data: null,
-  imdb: ""
+  imdb: "",
+  isIndian: false
 };
 
-/* 4 streams — sandbox enabled on 1, 3, 4 */
+/* 5 streams with conditional routing */
 const STREAMS = [
   {
-    n: 1, name: "Stream 1", tag: "VidStuck", sandbox: true,
+    n: 1, name: "Hindi", sandbox: true,
+    url: ({ type, id, season, episode, isIndian }) =>
+      isIndian
+        ? (type === "tv"
+            ? `https://bingeapi.st/embed/tv/${id}/${season}/${episode}`
+            : `https://bingeapi.st/embed/movie/${id}`)
+        : (type === "tv"
+            ? `https://rozgarlelo.modiplay.xyz/embed/tmdb/tv?id=${id}&season=${season}&episode=${episode}`
+            : `https://rozgarlelo.modiplay.xyz/embed/tmdb/movie?id=${id}`)
+  },
+  {
+    n: 2, name: "Multi", sandbox: true,
+    url: ({ type, id, season, episode }) =>
+      type === "tv"
+        ? `https://bingeapi.st/embed/tv/${id}/${season}/${episode}`
+        : `https://rozgarlelo.modiplay.xyz/embed/tmdb/movie?id=${id}`
+  },
+  {
+    n: 3, name: "Stream 3", sandbox: true,
+    url: ({ imdb }) => `https://hdplay4u.net/${imdb || ""}`
+  },
+  {
+    n: 4, name: "Stream 4", sandbox: true,
     url: ({ type, id, season, episode }) =>
       type === "tv"
         ? `https://vidstuck.cc/embed/tv/${id}/${season}/${episode}?color=e50914&autoplay=false&back=false&progress=28`
         : `https://vidstuck.cc/embed/movie/${id}?color=e50914&autoplay=false&back=false&progress=28`
   },
   {
-    n: 2, name: "Stream 2", tag: "BingeAPI", sandbox: false,
+    n: 5, name: "Stream 5", sandbox: false,
     url: ({ type, id, season, episode }) =>
       type === "tv"
-        ? `https://bingeapi.st/embed/tv/${id}/${season}/${episode}`
-        : `https://bingeapi.st/embed/movie/${id}`
-  },
-  {
-    n: 3, name: "Stream 3", tag: "HDPlay4U", sandbox: true,
-    url: ({ imdb }) => `https://hdplay4u.net/${imdb || ""}`
-  },
-  {
-    n: 4, name: "Stream 4", tag: "VidStuck Alt", sandbox: true,
-    url: ({ type, id, season, episode }) =>
-      type === "tv"
-        ? `https://vidstuck.cc/embed/tv/${id}/${season}/${episode}?color=e50914&autoplay=true&back=false&progress=0`
-        : `https://vidstuck.cc/embed/movie/${id}?color=e50914&autoplay=true&back=false&progress=0`
+        ? `https://embed.vidrift.net/embed/tv/${id}/${season}/${episode}`
+        : `https://embed.vidrift.net/embed/movie/${id}`
   }
 ];
 
@@ -189,12 +201,13 @@ function syncUrl() {
   history.replaceState(null, "", u);
 }
 
-/* ---------- player (sandboxed for streams 1, 3, 4) ---------- */
+/* ---------- player ---------- */
 function play() {
   const s = currentStream();
   const src = s.url({
     type: state.type, id: state.id,
-    season: state.season, episode: state.episode, imdb: state.imdb
+    season: state.season, episode: state.episode,
+    imdb: state.imdb, isIndian: state.isIndian
   });
   const title = state.data?.title || state.data?.name || "Player";
   const stage = document.querySelector(".stage");
@@ -266,7 +279,7 @@ function renderDownload(d) {
     </a>`;
 }
 
-/* ---------- episodes (real <a> links so they always click) ---------- */
+/* ---------- episodes ---------- */
 function epHref(season, episode) {
   const u = new URLSearchParams();
   u.set("type", "tv");
@@ -327,6 +340,10 @@ async function boot() {
   const d = state.data || {};
   state.imdb = d.imdb_id || d.external_ids?.imdb_id || "";
   if (!state.imdb) { try { state.imdb = (await get(`/${state.type}/${state.id}/external_ids`)).imdb_id || ""; } catch {} }
+
+  // Detect Indian / Bollywood content
+  const orig = (d.original_language || "").toLowerCase();
+  state.isIndian = orig === "hi" || orig === "te" || orig === "ta" || orig === "ml" || orig === "kn" || orig === "bn" || orig === "mr" || orig === "pa" || orig === "gu";
 
   renderInfo(d);
   renderServers();
