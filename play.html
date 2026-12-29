@@ -9,97 +9,96 @@
 <style>
 :root{--font:"Outfit",system-ui,sans-serif;--bg:#08090d;--card:#11151e;--line:#ffffff1c;--accent:#f55505;--muted:#9aa0b0;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:#e4e6ec;font-family:var(--font);-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);color:#e4e6ec;font-family:var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+img{max-width:100%;display:block}
 
-/* ---------- header (same as movie.html) ---------- */
+/* ---------- header ---------- */
 header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;height:58px;padding:0 clamp(14px,4vw,28px);background:linear-gradient(180deg,#07090d 0%,#07090dcc 60%,#07090d00 100%);transition:background-color .35s ease}
 header.scrolled{background:#08090df5}
 .menu{display:none;flex-direction:column;justify-content:center;gap:5px;width:34px;height:34px;padding:0;border:0;background:none;color:#fff}
 .menu i{display:block;height:3px;width:24px;border-radius:3px;background:currentColor}
 .brand{display:flex;align-items:center;flex:0 0 auto}
-.brand img{display:block;height:44px;width:auto;max-width:220px;object-fit:contain}
+.brand img{display:block;height:44px;width:auto;max-width:200px;object-fit:contain}
 .desktop-nav{display:none;gap:22px}
-.desktop-nav a{font-size:14px;font-weight:500;color:#d6d8de;transition:color .2s}
+.desktop-nav a{font-size:14px;font-weight:500;color:#d6d8de;transition:color .2s;white-space:nowrap}
 .desktop-nav a:hover{color:#fff}
-.offers{margin-left:auto;border:1px solid #ffffff40;border-radius:22px;background:#ffffff1f;color:#f3e8cb;padding:7px 11px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.offers svg{width:17px;height:17px}
+.offers{margin-left:auto;border:1px solid #ffffff40;border-radius:22px;background:#ffffff1f;color:#f3e8cb;padding:7px 11px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap;flex:0 0 auto}
+.offers svg{width:17px;height:17px;flex:0 0 17px}
 .profile{display:none;align-items:center;justify-content:center;border:0;background:none;color:#fff;padding:0}
 .profile svg{width:32px;height:32px}
-@media(min-width:768px){
-  .menu{display:flex}
-  .desktop-nav{display:flex}
-  .profile{display:flex}
-}
+@media(min-width:768px){.menu{display:flex}.desktop-nav{display:flex}.profile{display:flex}}
 
 /* ---------- layout ---------- */
-main{max-width:1200px;margin:auto;padding:0 0 60px;display:flex;flex-direction:column;gap:26px}
-.stage{width:100%;aspect-ratio:16/9;background:#000;position:relative;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+main{max-width:1200px;margin:auto;padding:0 0 60px;display:flex;flex-direction:column;gap:26px;width:100%}
+.stage{width:100%;aspect-ratio:16/9;background:#000;position:relative;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);z-index:1}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);font-size:13px;background:#0b0d12}
 .spinner{width:34px;height:34px;border:3px solid #ffffff22;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ---------- info + server selector ---------- */
-.wrap{padding:0 clamp(14px,4vw,28px);display:flex;flex-direction:column;gap:20px}
-.title{font-size:20px;font-weight:700;margin:0 0 4px;line-height:1.25}
-.sub{color:var(--muted);font-size:13px;margin:0}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chips span{padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:12px;color:#d6d8de}
+.wrap{padding:0 clamp(14px,4vw,28px);display:flex;flex-direction:column;gap:20px;position:relative;z-index:5;min-width:0;width:100%}
+
+/* ---------- info block (overflow-safe) ---------- */
+#info{min-width:0;width:100%}
+.title{font-size:clamp(17px,4.5vw,22px);font-weight:700;margin:0 0 4px;line-height:1.25;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
+.sub{color:var(--muted);font-size:13px;margin:0;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;max-width:100%}
+.chips span{padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:12px;color:#d6d8de;max-width:100%;overflow-wrap:anywhere;white-space:nowrap}
 .chips b{color:#ffc933}
 
-.servers{display:flex;flex-direction:column;gap:10px}
-.servers h3,.episodes h3{margin:0;font-size:15px;font-weight:700;border-left:3px solid var(--accent);padding-left:9px}
-.server-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-.srv{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:#fff;font-size:13px;font-weight:600;transition:border-color .2s,background .2s}
+/* ---------- servers ---------- */
+.servers{display:flex;flex-direction:column;gap:10px;min-width:0}
+.servers h3,.episodes h3{margin:0;font-size:15px;font-weight:700;border-left:3px solid var(--accent);padding-left:9px;overflow-wrap:anywhere}
+.server-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;width:100%}
+.srv{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:#fff;font-size:13px;font-weight:600;transition:border-color .2s,background .2s;min-width:0;overflow:hidden}
 .srv:hover{border-color:#f5550580;background:#171b25}
 .srv.on{border-color:var(--accent);background:#f555051a;color:#fff}
 .srv .dot{width:8px;height:8px;border-radius:50%;background:#ffffff33;flex:0 0 8px}
 .srv.on .dot{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.srv span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ---------- download button (same .dlrow from movie.html) ---------- */
-.dlrow{display:flex;align-items:center;gap:11px;width:100%;padding:9px;border:1px solid #ffffff24;border-radius:14px;background:#0b0c11;color:#e4e6ec;text-decoration:none;transition:border-color .2s}
+/* ---------- download row ---------- */
+.dlrow{display:flex;align-items:center;gap:11px;width:100%;padding:9px;border:1px solid #ffffff24;border-radius:14px;background:#0b0c11;color:#e4e6ec;text-decoration:none;transition:border-color .2s;min-width:0}
 .dlrow:hover{border-color:#ffffff55}
 .dlrow:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.dlrow .th{flex:0 0 112px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#171a24}
+.dlrow .th{flex:0 0 100px;width:100px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#171a24}
 .dlrow img{display:block;width:100%;height:100%;object-fit:cover}
-.dlrow .tx{flex:1;min-width:0}
-.dlrow b{display:block;font-size:16px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dlrow small{display:block;margin-top:4px;font-size:13px;color:#aab0bf;font-weight:700}
-.dlrow .ic{flex:0 0 46px;height:46px;margin-right:3px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0b0c11}
-.dlrow .ic svg{width:24px;height:24px;stroke-width:3}
+.dlrow .tx{flex:1;min-width:0;overflow:hidden}
+.dlrow b{display:block;font-size:15px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.dlrow small{display:block;margin-top:4px;font-size:13px;color:#aab0bf;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlrow .ic{flex:0 0 44px;height:44px;margin-right:3px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0b0c11}
+.dlrow .ic svg{width:22px;height:22px;stroke-width:3}
 
-/* ---------- episodes (tv) ---------- */
-.season-select{max-width:180px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#171b25;color:#fff;font:600 12px var(--font);margin-bottom:10px}
-.eps{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding-right:4px}
-.ep{display:flex;align-items:center;gap:10px;padding:7px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;color:#fff}
+/* ---------- episodes (overflow-safe, tappable) ---------- */
+.episodes{position:relative;z-index:10;min-width:0;width:100%}
+.season-select{max-width:180px;width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#171b25;color:#fff;font:600 12px var(--font);margin-bottom:10px;position:relative;z-index:11}
+.eps{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;padding-right:4px;position:relative;z-index:11;-webkit-overflow-scrolling:touch;touch-action:pan-y;width:100%}
+.ep{display:flex;align-items:center;gap:10px;padding:7px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;color:#fff;position:relative;z-index:12;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:rgba(245,85,5,.3);touch-action:manipulation;min-width:0;width:100%}
+.ep:active{background:#1b2030}
 .ep.on{border-color:var(--accent)}
-.ep .th{flex:0 0 112px;width:112px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#171a24}
-.ep img{width:100%;height:100%;object-fit:cover;display:block}
-.ep b{display:block;font-size:12px;line-height:1.25;color:#ff6a2a}
-.ep small{display:block;margin-top:4px;font-size:12px;line-height:1.35;color:#e4e6ec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep .th{flex:0 0 100px;width:100px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#171a24;pointer-events:none}
+.ep img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ep .ep-copy{pointer-events:none;min-width:0;flex:1;overflow:hidden}
+.ep b{display:block;font-size:12px;line-height:1.3;color:#ff6a2a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.ep small{display:block;margin-top:4px;font-size:12px;line-height:1.35;color:#e4e6ec;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 
-/* ---------- more like this (same .pc card as movie.html) ---------- */
-.more h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;font:600 16px var(--font);color:#fff}
-.more h2:before{content:"";width:3px;height:15px;border-radius:3px;background:var(--accent)}
-.track{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(clamp(105px,26vw,150px),1fr))}
-.pc{display:block;width:100%;color:#fff;text-decoration:none;user-select:none;-webkit-touch-callout:none}
-.pc .art{display:block;position:relative;aspect-ratio:2/3;overflow:hidden;border-radius:14px;background:#141722;padding:5px;background:linear-gradient(145deg,#ffffff38,#ffffff0d 45%,#ffffff1f);box-shadow:inset 0 0 0 1px #ffffff45}
+/* ---------- more like this (overflow-safe card) ---------- */
+.more{min-width:0}
+.more h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;font:600 16px var(--font);color:#fff;overflow-wrap:anywhere}
+.more h2:before{content:"";width:3px;height:15px;border-radius:3px;background:var(--accent);flex:0 0 3px}
+.track{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(clamp(100px,26vw,150px),1fr));width:100%}
+.pc{display:block;width:100%;min-width:0;color:#fff;text-decoration:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
+.pc .art{display:block;position:relative;aspect-ratio:2/3;overflow:hidden;border-radius:14px;background:linear-gradient(145deg,#ffffff38,#ffffff0d 45%,#ffffff1f);box-shadow:inset 0 0 0 1px #ffffff45;padding:5px;width:100%}
 .pc .art img{width:100%;height:100%;object-fit:cover;border-radius:10px;transition:transform .6s var(--ease);display:block}
 .pc:hover .art img,.pc:active .art img{transform:scale(1.1)}
 .chip{position:absolute;top:8px;right:8px;padding:2px 6px;border-radius:4px;background:#000b;color:#f3c65f;font:700 11px var(--font)}
-.pc b{display:block;margin-top:8px;font:600 13px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc small{display:block;color:#8b90a0;font:400 11px var(--font)}
+.pc b{display:block;margin-top:8px;font:600 13px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pc small{display:block;color:#8b90a0;font:400 11px var(--font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.note{font-size:12px;color:var(--muted);line-height:1.6}
-.err{padding:20px;margin:0 clamp(14px,4vw,28px);border:1px solid #f5550555;border-radius:12px;background:#f5550514;color:#ffb08a;font-size:14px}
-
-/* skeleton (same style as movie.html) */
-@keyframes mdShimmer{0%{background-position:180% 0}100%{background-position:-80% 0}}
-.skel{background:linear-gradient(105deg,#11151e 20%,#252d3c 38%,#353e50 50%,#252d3c 62%,#11151e 80%);background-size:260% 100%;animation:mdShimmer 3.4s ease-in-out infinite;border-radius:10px}
-.stage-skel{width:100%;aspect-ratio:16/9}
-.card-skel{aspect-ratio:2/3;border-radius:14px}
+.note{font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
+.err{padding:20px;margin:0 clamp(14px,4vw,28px);border:1px solid #f5550555;border-radius:12px;background:#f5550514;color:#ffb08a;font-size:14px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -126,16 +125,7 @@ main{max-width:1200px;margin:auto;padding:0 0 60px;display:flex;flex-direction:c
 </main>
 
 <script>
-/* ============================================================
-   PLAY PAGE SCRIPT
-   - reads ?type=movie|tv &id=.. (&season=.. &episode=.. &stream=N)
-   - fetches TMDB metadata via the same Cloudflare Worker proxy
-   - plays one of 4 iframe streams (Stream 1..4 = different providers)
-   - Download button -> movie-download.html?type=..&id=..(&season=..)
-   - "More like this" -> TMDB /recommendations, same card as movie.html
-   ============================================================ */
 const PROXY = "https://movie-proxy.darkhumour2488.workers.dev";
-const REGION = "IN";
 const q = new URLSearchParams(location.search);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -146,7 +136,6 @@ const get = async (path, params = {}) => {
   return r.json();
 };
 
-/* ---------- state ---------- */
 const state = {
   type: q.get("type") === "tv" ? "tv" : "movie",
   id: Number(q.get("id") || 0),
@@ -157,28 +146,28 @@ const state = {
   imdb: ""
 };
 
-/* ---------- 4 streams (edit URLs here) ---------- */
+/* 4 streams — sandbox enabled on 1, 3, 4 */
 const STREAMS = [
   {
-    n: 1, name: "Stream 1", tag: "VidStuck",
+    n: 1, name: "Stream 1", tag: "VidStuck", sandbox: true,
     url: ({ type, id, season, episode }) =>
       type === "tv"
         ? `https://vidstuck.cc/embed/tv/${id}/${season}/${episode}?color=e50914&autoplay=false&back=false&progress=28`
         : `https://vidstuck.cc/embed/movie/${id}?color=e50914&autoplay=false&back=false&progress=28`
   },
   {
-    n: 2, name: "Stream 2", tag: "BingeAPI",
+    n: 2, name: "Stream 2", tag: "BingeAPI", sandbox: false,
     url: ({ type, id, season, episode }) =>
       type === "tv"
         ? `https://bingeapi.st/embed/tv/${id}/${season}/${episode}`
         : `https://bingeapi.st/embed/movie/${id}`
   },
   {
-    n: 3, name: "Stream 3", tag: "HDPlay4U",
+    n: 3, name: "Stream 3", tag: "HDPlay4U", sandbox: true,
     url: ({ imdb }) => `https://hdplay4u.net/${imdb || ""}`
   },
   {
-    n: 4, name: "Stream 4", tag: "VidStuck Alt",
+    n: 4, name: "Stream 4", tag: "VidStuck Alt", sandbox: true,
     url: ({ type, id, season, episode }) =>
       type === "tv"
         ? `https://vidstuck.cc/embed/tv/${id}/${season}/${episode}?color=e50914&autoplay=true&back=false&progress=0`
@@ -200,18 +189,41 @@ function syncUrl() {
   history.replaceState(null, "", u);
 }
 
-/* ---------- player ---------- */
+/* ---------- player (sandboxed for streams 1, 3, 4) ---------- */
 function play() {
   const s = currentStream();
-  const src = s.url({ type: state.type, id: state.id, season: state.season, episode: state.episode, imdb: state.imdb });
-  document.querySelector(".stage").innerHTML =
-    `<iframe src="${esc(src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" title="${esc(s.name)}"></iframe>`;
+  const src = s.url({
+    type: state.type, id: state.id,
+    season: state.season, episode: state.episode, imdb: state.imdb
+  });
+  const title = state.data?.title || state.data?.name || "Player";
+  const stage = document.querySelector(".stage");
+  if (s.sandbox) {
+    stage.innerHTML = `<iframe
+      id="matchPlayer"
+      src="${esc(src)}"
+      allowfullscreen
+      allow="encrypted-media; fullscreen; autoplay"
+      loading="eager"
+      title="${esc(title)}"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
+    ></iframe>`;
+  } else {
+    stage.innerHTML = `<iframe
+      id="matchPlayer"
+      src="${esc(src)}"
+      allowfullscreen
+      allow="encrypted-media; fullscreen; autoplay"
+      loading="eager"
+      title="${esc(title)}"
+    ></iframe>`;
+  }
 }
 
 function renderServers() {
   $("#servers").innerHTML = STREAMS.map(s => `
-    <button class="srv ${s.n === state.stream ? "on" : ""}" data-n="${s.n}">
-      <span class="dot"></span>${esc(s.name)}
+    <button class="srv ${s.n === state.stream ? "on" : ""}" data-n="${s.n}" type="button">
+      <span class="dot"></span><span>${esc(s.name)}</span>
     </button>`).join("");
   $("#servers").querySelectorAll("[data-n]").forEach(b => {
     b.onclick = () => {
@@ -223,7 +235,6 @@ function renderServers() {
   });
 }
 
-/* ---------- info block ---------- */
 function renderInfo(d) {
   const title = d.title || d.name || "Untitled";
   const year = (d.release_date || d.first_air_date || "").slice(0, 4);
@@ -240,7 +251,6 @@ function renderInfo(d) {
     </div>`;
 }
 
-/* ---------- download button ---------- */
 function renderDownload(d) {
   const pic = d.backdrop_path || d.poster_path;
   const isTv = state.type === "tv";
@@ -256,7 +266,17 @@ function renderDownload(d) {
     </a>`;
 }
 
-/* ---------- episodes (tv) ---------- */
+/* ---------- episodes (real <a> links so they always click) ---------- */
+function epHref(season, episode) {
+  const u = new URLSearchParams();
+  u.set("type", "tv");
+  u.set("id", String(state.id));
+  u.set("season", String(season));
+  u.set("episode", String(episode));
+  u.set("stream", String(state.stream));
+  return "play.html?" + u.toString();
+}
+
 async function loadEpisodes(seasonNumber) {
   const box = document.getElementById("eps");
   if (!box) return;
@@ -264,27 +284,18 @@ async function loadEpisodes(seasonNumber) {
   try {
     const s = await get(`/tv/${state.id}/season/${seasonNumber}`);
     if (!s.episodes?.length) { box.innerHTML = `<div class="note">No episodes found.</div>`; return; }
-    box.innerHTML = s.episodes.map(e => `
-      <button class="ep ${e.episode_number === state.episode && seasonNumber === state.season ? "on" : ""}" data-se="${seasonNumber}" data-ep="${e.episode_number}">
+    box.innerHTML = s.episodes.map(e => {
+      const active = (e.episode_number === state.episode && seasonNumber === state.season) ? " on" : "";
+      return `<a class="ep${active}" href="${epHref(seasonNumber, e.episode_number)}" role="button" tabindex="0">
         <span class="th">${e.still_path ? `<img loading="lazy" src="${tm(e.still_path, "w300")}" alt="">` : ""}</span>
-        <span><b>E${e.episode_number} · ${esc(e.name || "")}</b><small>${esc(e.overview || "")}</small></span>
-      </button>`).join("");
-    box.querySelectorAll("[data-ep]").forEach(b => {
-      b.onclick = () => {
-        state.season = Number(b.dataset.se);
-        state.episode = Number(b.dataset.ep);
-        syncUrl();
-        play();
-        box.querySelectorAll(".ep").forEach(x => x.classList.remove("on"));
-        b.classList.add("on");
-      };
-    });
+        <span class="ep-copy"><b>E${e.episode_number} · ${esc(e.name || "")}</b><small>${esc(e.overview || "")}</small></span>
+      </a>`;
+    }).join("");
   } catch {
     box.innerHTML = `<div class="note">Episodes could not be loaded.</div>`;
   }
 }
 
-/* ---------- more like this ---------- */
 const cardHref = m => (m._kind === "tv" || state.type === "tv")
   ? `play.html?type=tv&id=${Number(m.id)}`
   : `movie.html?id=${Number(m.id)}`;
@@ -303,7 +314,6 @@ function renderMore(list) {
   }).join("");
 }
 
-/* ---------- boot ---------- */
 async function boot() {
   if (!state.id) {
     document.getElementById("app").innerHTML = `<div class="err">No title selected. <a href="index.html" style="color:#fff;text-decoration:underline">Go home</a>.</div>`;
@@ -326,16 +336,24 @@ async function boot() {
   if (state.type === "tv") {
     const seasons = (d.seasons || []).filter(s => s.season_number >= 0);
     if (seasons.length) {
-      document.querySelector(".servers").insertAdjacentHTML("afterend", `
-        <section class="episodes">
-          <h3>Episodes</h3>
-          <select class="season-select" id="seasonSel">${seasons.map(s => `<option value="${s.season_number}" ${s.season_number === state.season ? "selected" : ""}>Season ${s.season_number}</option>`).join("")}</select>
-          <div class="eps" id="eps"></div>
-        </section>`);
+      const section = document.createElement("section");
+      section.className = "episodes";
+      section.innerHTML = `
+        <h3>Episodes</h3>
+        <select class="season-select" id="seasonSel">
+          ${seasons.map(s => `<option value="${s.season_number}" ${s.season_number === state.season ? "selected" : ""}>Season ${s.season_number}</option>`).join("")}
+        </select>
+        <div class="eps" id="eps"></div>`;
+      document.querySelector(".servers").insertAdjacentElement("afterend", section);
+
       document.getElementById("seasonSel").onchange = e => {
-        state.season = Number(e.target.value); state.episode = 1;
-        syncUrl(); play(); loadEpisodes(state.season);
+        state.season = Number(e.target.value);
+        state.episode = 1;
+        syncUrl();
+        play();
+        loadEpisodes(state.season);
       };
+
       loadEpisodes(state.season);
     }
   }
@@ -348,9 +366,7 @@ async function boot() {
   }
 }
 
-/* header scroll state + drawer toggle (same as movie.html) */
 addEventListener("scroll", () => document.querySelector("header").classList.toggle("scrolled", scrollY > 10), { passive: true });
-
 boot();
 </script>
 </body>
