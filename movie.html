@@ -423,11 +423,11 @@ header{z-index:40}#find{z-index:35;padding-top:80px}.tabs{z-index:45}.scrim{z-in
 .num{margin-right:-1.4rem;padding-right:0}
 .pc .art{border-radius:14px;box-shadow:inset 0 0 0 1px #fff3,0 10px 24px -12px #000;transition:transform .3s,box-shadow .3s}
 .pc .art:after{content:"";position:absolute;inset:5px;border:1px solid #ffffff59;border-radius:10px;pointer-events:none}
-.pc:hover .art,.pc:focus-visible .art{transform:translateY(-6px);box-shadow:0 18px 34px -12px #3d8bff99}
+.pc:hover .art,.pc:focus-visible .art{transform:translateY(-6px);box-shadow:0 18px 34px -12px #ffffff99}
 .pc{-webkit-touch-callout:none;user-select:none}.pc img{pointer-events:none}
 .all{padding-top:24px}@media(min-width:768px){.all{padding-top:96px}}
 .grid-m,.grid-o{max-width:1600px;margin:auto}
-.fhead{max-width:720px;margin:auto}#fq,header .q{border-radius:99px;background:#ffffff12;border:1px solid #ffffff38;box-shadow:inset 0 1px 0 #fff2;padding-left:20px}#fq:focus{outline:2px solid #3d8bff}
+.fhead{max-width:720px;margin:auto}#fq,header .q{border-radius:99px;background:#ffffff12;border:1px solid #ffffff38;box-shadow:inset 0 1px 0 #fff2;padding-left:20px}#fq:focus{outline:2px solid #ffffff}
 .mpage{display:grid;gap:16px;padding:16px 4%}.mpage>*,.cols>*{min-width:0}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}.facts div,.glass{background:linear-gradient(145deg,#ffffff14,#ffffff05);border:1px solid #ffffff2b;border-radius:18px;padding:14px 18px}
 .facts small,.cast small{display:block;color:#8b90a0;font-size:11px}.facts b{font-size:17px}
@@ -628,6 +628,34 @@ header{z-index:40}#find{z-index:35;padding-top:80px}.tabs{z-index:45}.scrim{z-in
 .pc:hover .art:after,.pc:focus-visible .art:after,.pc:active .art:after{opacity:1}
 #fq:focus{outline-color:#ffffff80}
 @media (prefers-reduced-motion:reduce){.pc .art img{transition:none}}
+
+/* classy trailer */
+.mv.mvp .auto-trailer{position:relative;border:1px solid #ffffff38;border-radius:18px;padding:5px;background:linear-gradient(145deg,#ffffff30,#ffffff0a 45%,#ffffff1a);box-shadow:0 22px 44px -26px #000}
+.auto-trailer iframe{border-radius:13px;display:block}
+.tbar{position:absolute;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between}
+.tbar button{display:flex;align-items:center;gap:7px;height:38px;padding:0 12px;border:1px solid #ffffff40;border-radius:99px;background:#000a;backdrop-filter:blur(10px);color:#fff;font:600 12px var(--font)}.tbar svg{width:18px;height:18px}
+.mv.mvp .auto-trailer:fullscreen,.mv.mvp .auto-trailer.full{max-width:none;width:100%;height:100%;border:0;border-radius:0;padding:0;background:#000}
+.mv.mvp .auto-trailer.full{position:fixed;inset:0;z-index:100}
+/* glass cards: cast portrait, makers circle, studios square */
+.mv .people span{padding:5px;box-sizing:border-box;background:linear-gradient(145deg,#ffffff38,#ffffff0d 45%,#ffffff1f);box-shadow:inset 0 0 0 1px #ffffff45;border-radius:14px}
+.mv .people span img,.mv .people span i{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.mv .people span i{display:grid}
+.mv .people>div:hover img,.mv .people>div:active img{transform:scale(1.07)}
+.mv .people>div[data-person] b,.mv .people>div[data-company] b{text-align:center}
+.xt .people>div[data-person],.xt .people>div[data-company]{text-align:center}
+.xt .people>[data-person] span,.xt .people>[data-person] span img,.xt .people>[data-person] span i{aspect-ratio:1;border-radius:50%}
+.xt .people>.logo span{aspect-ratio:1;border-radius:18px}.xt .people>.logo span img{background:#fff;object-fit:contain;padding:10px;border-radius:13px}
+.mv .people>div span{overflow:hidden}
+/* cast cards keep their portrait shape */
+.mv>.people>div[data-person] span{aspect-ratio:2/3;border-radius:14px}.mv>.people>div[data-person] span img,.mv>.people>div[data-person] span i{aspect-ratio:auto;border-radius:10px}
+/* no scrollbar line, soft fade on the right edge */
+.mv .people,.mv .shots,.mv .prov,.mv .eps{scrollbar-width:none}.mv :is(.people,.shots,.prov,.eps)::-webkit-scrollbar{display:none}
+.mv .people,.mv .shots{-webkit-mask-image:linear-gradient(90deg,#000 92%,#0000);mask-image:linear-gradient(90deg,#000 92%,#0000)}
+/* no blue tap flash */
+*{-webkit-tap-highlight-color:transparent}
+.people,.slide,.pc,.ott,.dlrow,.tbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus:not(:focus-visible){outline:none}[data-person]:focus-visible,[data-company]:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.mv .people b,.mv .people small{display:block;text-align:center}
 </style></head><body>
 <header>
   <button class="menu" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
@@ -700,6 +728,23 @@ function post(e, id) {
 
 
 const dlRow = (href, m, sub, id="") => { const pic = m?.backdrop_path || m?.poster_path; return `<a class="dlrow"${id?` id="${id}"`:""} href="${href}"><span class="th">${pic ? `<img src="${tm(pic,"w300")}" alt="">` : ""}</span><span class="tx"><b>${esc(m?.title || "Web series")}</b><small>${sub}</small></span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14"/></svg></span></a>`; };
+const svgI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICON = {mute:svgI("M11 5 6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6"), sound:svgI("M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13"), full:svgI("M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5")};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-t-act]");
+  if (!b) return;
+  const box = b.closest(".auto-trailer"), win = box.querySelector("iframe").contentWindow;
+  const send = (func, args=[]) => win.postMessage(JSON.stringify({event:"command", func, args}), "https://www.youtube.com");
+  if (b.dataset.tAct === "sound") {
+    const on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", on);
+    send(on ? "unMute" : "mute"); if (on) { send("setVolume", [100]); send("playVideo"); }
+    b.innerHTML = on ? ICON.sound + "<span>Sound on</span>" : ICON.mute + "<span>Tap for sound</span>";
+  } else if (document.fullscreenElement) document.exitFullscreen();
+  else if (box.classList.contains("full")) box.classList.remove("full");
+  else if (box.requestFullscreen) box.requestFullscreen().then(() => screen.orientation?.lock?.("landscape").catch(() => {})).catch(() => box.classList.add("full"));
+  else box.classList.add("full");
+});
 const play = '<span class="ico"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span>';
 const saveBtn = m => { const has = read("list").some(x => x.id === m.id); return `<button class="watch plus" aria-label="${has ? "Remove from my list" : "Add to my list"}" onclick="toggle(this,${Number(m.id)})">${has ? "✓" : "+"}</button>`; };
 const known = {};
@@ -835,7 +880,7 @@ function replaceSection(id, markup, run) {
   old.classList.add("leaving");
   setTimeout(() => {
     if (run !== page || !old.isConnected) return;
-    old.outerHTML = markup ? markup.replace('<section ', '<section class="md-loaded" ') : "";
+    old.outerHTML = markup ? markup.replace('class="sec', 'class="md-loaded sec') : "";
   }, 220);
 }
 async function home(run) {
@@ -864,7 +909,7 @@ async function home(run) {
         const hero = document.querySelector(".md-hero-skel");
         if (hero) {
           const wrap = document.createElement("div");
-          wrap.innerHTML = banner(full.map(m=>slideHtml(m,"Play Now",`location.href="movie.html?id=${Number(m.id)}"`)).join(""));
+          wrap.innerHTML = banner(full.map(m=>slideHtml(m,"Play Now",`location.href='movie.html?id=${Number(m.id)}'`)).join(""));
           hero.classList.add("leaving");
           setTimeout(()=>{ if(run===page && hero.isConnected){ hero.replaceWith(wrap.firstElementChild); carousel(); } },220);
         }
@@ -930,7 +975,7 @@ async function movie(id, run) {
 
   <p class="story">${esc(m.overview)}</p>
   <p class="chips">${m.genres.map(g => `<span>${esc(g.name)}</span>`).join("")}</p>
-  <h3 id="trailer">Trailer</h3>${vid ? (location.protocol === "file:" ? player(vid.key) : `<div class="auto-trailer"><iframe id="autoTrailer" src="https://www.youtube.com/embed/${encodeURIComponent(vid.key)}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&loop=1&playlist=${encodeURIComponent(vid.key)}" title="Trailer preview" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`) : "<p>No trailer available.</p>"}
+  <h3 id="trailer">Trailer</h3>${vid ? (location.protocol === "file:" ? player(vid.key) : `<div class="auto-trailer"><iframe id="autoTrailer" src="https://www.youtube.com/embed/${encodeURIComponent(vid.key)}?enablejsapi=1&autoplay=1&mute=1&controls=0&playsinline=1&rel=0&loop=1&playlist=${encodeURIComponent(vid.key)}" title="Trailer preview" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="tbar"><button type="button" data-t-act="sound" aria-pressed="false">${ICON.mute}<span>Tap for sound</span></button><button type="button" data-t-act="full" aria-label="Fullscreen">${ICON.full}</button></div></div>`) : "<p>No trailer available.</p>"}
   <h3>Where to watch</h3><div class="prov">${[...new Map([...(where?.flatrate||[]), ...(where?.rent||[])].map(p => [p.provider_id, p])).values()].map(p => `<a href="#ott/${Number(p.provider_id)}"><img src="${tm(p.logo_path,"w154")}" alt="">${esc(p.provider_name)}</a>`).join("") || "<p>No streaming listing found yet.</p>"}</div>
 
   ${extra(m)}
