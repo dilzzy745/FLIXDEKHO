@@ -417,6 +417,7 @@ header{left:calc(64px + env(safe-area-inset-left,0px))}header .menu,header .desk
 .hero .arrow{display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff33;background:#08090db3;color:#fff}
 .slide .shade,.slide.wide .shade{background:linear-gradient(90deg,#000 0%,#000e 25%,#0009 48%,#0000 75%),linear-gradient(#0000 65%,#08090d)}
 }
+  .watch.dl-btn{background:linear-gradient(180deg,#22c55e,#16a34a);box-shadow:0 8px 22px -8px #16a34a99}
 header{z-index:40}#find{z-index:35;padding-top:80px}.tabs{z-index:45}.scrim{z-index:60}.drawer{z-index:61}
 .acts{display:flex;justify-content:center}@media(orientation:landscape),(min-width:768px){.acts{justify-content:flex-start}}
 .num{margin-right:-1.4rem;padding-right:0}
@@ -885,6 +886,10 @@ async function movie(id, run) {
   <p class="chips">${m.genres.map(g => `<span>${esc(g.name)}</span>`).join("")}</p>
   <h3 id="trailer">Trailer</h3>${vid ? (location.protocol === "file:" ? player(vid.key) : `<div class="auto-trailer"><iframe id="autoTrailer" src="https://www.youtube.com/embed/${encodeURIComponent(vid.key)}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&loop=1&playlist=${encodeURIComponent(vid.key)}" title="Trailer preview" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`) : "<p>No trailer available.</p>"}
   <h3>Where to watch</h3><div class="prov">${[...new Map([...(where?.flatrate||[]), ...(where?.rent||[])].map(p => [p.provider_id, p])).values()].map(p => `<a href="#ott/${Number(p.provider_id)}"><img src="${tm(p.logo_path,"w154")}" alt="">${esc(p.provider_name)}</a>`).join("") || "<p>No streaming listing found yet.</p>"}</div>
+ 
+  <h3>Download</h3><p style="color:#c8ccd8;font-size:14px;margin:0 0 14px">Get available download links for this movie (external, unverified source).</p><a class="watch" href="movie-download.html?id=${Number(m.id)}">Download links</a>
+  
+  
   <h3>Cast</h3><div class="people">${m.credits.cast.slice(0,14).map(c => `<div><span>${c.profile_path ? `<img loading="lazy" src="${tm(c.profile_path,"w342")}" alt="">` : ""}</span><b>${esc(c.name)}</b><small>${esc(c.character)}</small></div>`).join("")}</div>
   <h3>Reviews</h3><form onsubmit="post(event,${Number(m.id)})"><input name="n" required placeholder="Your name" aria-label="Your name"><select name="s" aria-label="Score">${[10,9,8,7,6,5,4,3,2,1].map(n => `<option value="${n}">${n}/10</option>`).join("")}</select><textarea name="t" required rows="3" placeholder="What did you think?" aria-label="Review"></textarea><button class="watch">Post review</button></form><div id="reviews"></div></div>
   ${row("More like this", m.similar.results)}`;
