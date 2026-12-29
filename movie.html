@@ -968,7 +968,8 @@ async function movie(id, run) {
   const vid = m.videos.results.find(v => v.site === "YouTube" && v.type === "Trailer");
   const where = m["watch/providers"].results[REGION];
   const names = [...new Set([...(where?.flatrate||[]), ...(where?.rent||[])].map(p => p.provider_name))];
-  $("#app").innerHTML = banner(slideHtml(m, "Play Now", "return;")) + `
+  $("#app").innerHTML = banner(slideHtml(m, "Play Now", `location.href='play.html?type=movie&id=${Number(m.id)}'`)) + `
+  
   <div class="mv mvp">
   ${dlRow(`movie-download.html?type=movie&id=${Number(m.id)}`, m, "Download movie")}
   <p class="meta"><b>★ ${Number(m.vote_average).toFixed(1)}</b><span>${esc(m.release_date?.slice(0,4))}</span>${m.runtime ? `<span>${Math.floor(m.runtime/60)}h ${m.runtime%60}m</span>` : ""}<span>${esc((m.original_language||"").toUpperCase())}</span></p>
