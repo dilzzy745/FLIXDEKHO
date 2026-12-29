@@ -881,15 +881,14 @@ async function movie(id, run) {
   $("#app").innerHTML = banner(slideHtml(m, "Play Now", "return;")) + `
   <div class="mv mvp">
   <p class="meta"><b>★ ${Number(m.vote_average).toFixed(1)}</b><span>${esc(m.release_date?.slice(0,4))}</span>${m.runtime ? `<span>${Math.floor(m.runtime/60)}h ${m.runtime%60}m</span>` : ""}<span>${esc((m.original_language||"").toUpperCase())}</span></p>
-  
+
   <p class="story">${esc(m.overview)}</p>
   <p class="chips">${m.genres.map(g => `<span>${esc(g.name)}</span>`).join("")}</p>
   <h3 id="trailer">Trailer</h3>${vid ? (location.protocol === "file:" ? player(vid.key) : `<div class="auto-trailer"><iframe id="autoTrailer" src="https://www.youtube.com/embed/${encodeURIComponent(vid.key)}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&loop=1&playlist=${encodeURIComponent(vid.key)}" title="Trailer preview" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`) : "<p>No trailer available.</p>"}
   <h3>Where to watch</h3><div class="prov">${[...new Map([...(where?.flatrate||[]), ...(where?.rent||[])].map(p => [p.provider_id, p])).values()].map(p => `<a href="#ott/${Number(p.provider_id)}"><img src="${tm(p.logo_path,"w154")}" alt="">${esc(p.provider_name)}</a>`).join("") || "<p>No streaming listing found yet.</p>"}</div>
- 
-  <h3>Download</h3><p style="color:#c8ccd8;font-size:14px;margin:0 0 14px">Get available download links for this movie (external, unverified source).</p><a class="watch" href="movie-download.html?id=${Number(m.id)}">Download links</a>
-  
-  
+
+  <h3>Download</h3><p style="color:#c8ccd8;font-size:14px;margin:0 0 14px">Get available download links for this movie (external, unverified source).</p><a class="watch" href="movie-download.html?type=movie&id=${Number(m.id)}">Download links</a>
+
   <h3>Cast</h3><div class="people">${m.credits.cast.slice(0,14).map(c => `<div><span>${c.profile_path ? `<img loading="lazy" src="${tm(c.profile_path,"w342")}" alt="">` : ""}</span><b>${esc(c.name)}</b><small>${esc(c.character)}</small></div>`).join("")}</div>
   <h3>Reviews</h3><form onsubmit="post(event,${Number(m.id)})"><input name="n" required placeholder="Your name" aria-label="Your name"><select name="s" aria-label="Score">${[10,9,8,7,6,5,4,3,2,1].map(n => `<option value="${n}">${n}/10</option>`).join("")}</select><textarea name="t" required rows="3" placeholder="What did you think?" aria-label="Review"></textarea><button class="watch">Post review</button></form><div id="reviews"></div></div>
   ${row("More like this", m.similar.results)}`;
@@ -907,6 +906,9 @@ async function tvShow(id, run) {
   <div class="mv mvp"><p class="meta"><b>★ ${Number(m.vote_average).toFixed(1)}</b><span>${esc(m.first_air_date?.slice(0,4))}</span><span>${esc(m.number_of_seasons)} seasons</span></p>
   <section id="eps" aria-live="polite"><h3>Episodes — select an episode to watch</h3><div class="eps-loading">Loading episodes…</div></section>
   <p class="story">${esc(m.overview||"")}</p><p class="chips">${(m.genres||[]).map(g=>`<span>${esc(g.name)}</span>`).join("")}</p>
+
+  <h3>Download</h3><p style="color:#c8ccd8;font-size:14px;margin:0 0 14px">Get available download links for this web series (external, unverified source).</p><a class="watch" href="movie-download.html?type=tv&id=${Number(m.id)}">Download links</a>
+
   <h3>Cast</h3><div class="people">${(m.credits?.cast||[]).slice(0,14).map(c=>`<div><span>${c.profile_path?`<img loading="lazy" src="${tm(c.profile_path,"w342")}" alt="">`:""}</span><b>${esc(c.name)}</b><small>${esc(c.character)}</small></div>`).join("")}</div></div>`;
   const box=document.getElementById("eps");
   if(!first){box.innerHTML="<p>No episode information available for this title.</p>";return;}
