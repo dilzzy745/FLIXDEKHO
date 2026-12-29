@@ -627,6 +627,26 @@ header{z-index:40}#find{z-index:35;padding-top:80px}.tabs{z-index:45}.scrim{z-in
 .pc:hover .art:after,.pc:focus-visible .art:after,.pc:active .art:after{opacity:1}
 #fq:focus{outline-color:#ffffff80}
 @media (prefers-reduced-motion:reduce){.pc .art img{transition:none}}
+/* removes the blue flash on touch */
+* { -webkit-tap-highlight-color: transparent; }
+
+/* stops long-press text selection and the popup menu on cards */
+.people, .slide, .pc, .ott, .dlrow, .tbar {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* no focus ring from touch or mouse */
+:focus:not(:focus-visible) { outline: none; }
+
+/* white ring for keyboard users on tappable cards */
+[data-person]:focus-visible, [data-company]:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+
 </style></head><body>
 <header>
   <button class="menu" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
