@@ -143,22 +143,17 @@ const state = {
   episode: Number(q.get("episode") || 1),
   stream: Math.min(5, Math.max(1, Number(q.get("stream") || 1))),
   data: null,
-  imdb: "",
-  isIndian: false
+  imdb: ""
 };
 
-/* 5 streams with conditional routing */
+/* 5 streams */
 const STREAMS = [
   {
     n: 1, name: "Hindi", sandbox: true,
-    url: ({ type, id, season, episode, isIndian }) =>
-      isIndian
-        ? (type === "tv"
-            ? `https://bingeapi.st/embed/tv/${id}/${season}/${episode}`
-            : `https://bingeapi.st/embed/movie/${id}`)
-        : (type === "tv"
-            ? `https://rozgarlelo.modiplay.xyz/embed/tmdb/tv?id=${id}&season=${season}&episode=${episode}`
-            : `https://rozgarlelo.modiplay.xyz/embed/tmdb/movie?id=${id}`)
+    url: ({ type, id, season, episode }) =>
+      type === "tv"
+        ? `https://rozgarlelo.modiplay.xyz/embed/tmdb/tv?id=${id}&season=${season}&episode=${episode}`
+        : `https://rozgarlelo.modiplay.xyz/embed/tmdb/movie?id=${id}`
   },
   {
     n: 2, name: "Multi", sandbox: true,
@@ -207,7 +202,7 @@ function play() {
   const src = s.url({
     type: state.type, id: state.id,
     season: state.season, episode: state.episode,
-    imdb: state.imdb, isIndian: state.isIndian
+    imdb: state.imdb
   });
   const title = state.data?.title || state.data?.name || "Player";
   const stage = document.querySelector(".stage");
@@ -340,10 +335,6 @@ async function boot() {
   const d = state.data || {};
   state.imdb = d.imdb_id || d.external_ids?.imdb_id || "";
   if (!state.imdb) { try { state.imdb = (await get(`/${state.type}/${state.id}/external_ids`)).imdb_id || ""; } catch {} }
-
-  // Detect Indian / Bollywood content
-  const orig = (d.original_language || "").toLowerCase();
-  state.isIndian = orig === "hi" || orig === "te" || orig === "ta" || orig === "ml" || orig === "kn" || orig === "bn" || orig === "mr" || orig === "pa" || orig === "gu";
 
   renderInfo(d);
   renderServers();
