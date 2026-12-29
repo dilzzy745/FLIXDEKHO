@@ -32,11 +32,30 @@ header.scrolled{background:#08090df5}
 
 /* ---------- layout ---------- */
 main{max-width:1200px;margin:auto;padding:0 0 60px;display:flex;flex-direction:column;gap:26px;width:100%}
-.stage{width:100%;aspect-ratio:16/9;background:#000;position:relative;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);z-index:1}
+.stage{width:100%;aspect-ratio:16/9;background:#000;position:relative;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);z-index:1;max-height:calc(100vh - 140px)}
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);font-size:13px;background:#0b0d12}
 .spinner{width:34px;height:34px;border:3px solid #ffffff22;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- player controls ---------- */
+.controls{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px clamp(14px,4vw,28px);background:#0b0d12;border-bottom:1px solid var(--line);position:relative;z-index:20;flex-wrap:wrap}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:#fff;font-size:13px;font-weight:600;transition:border-color .2s,background .2s;flex:0 0 auto}
+.ctrl:hover{border-color:#f5550580;background:#171b25}
+.ctrl:active{background:#1b2030}
+.ctrl.on{border-color:var(--accent);background:#f555051a}
+.ctrl svg{width:20px;height:20px;flex:0 0 20px}
+.ctrl span{white-space:nowrap}
+@media(max-width:420px){.ctrl{padding:0 10px}.ctrl span{display:none}}
+
+/* ---------- try-another-server notice ---------- */
+.srv-hint{display:flex;align-items:flex-start;gap:10px;margin:0 clamp(14px,4vw,28px);padding:12px 14px;border:1px solid #f5550540;border-radius:14px;background:linear-gradient(135deg,#f5550514,#f5550506);color:#ffc9a8;font-size:13px;line-height:1.5;position:relative;z-index:20;overflow-wrap:anywhere;animation:hintIn .5s var(--ease) both}
+@keyframes hintIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.srv-hint .hi{flex:0 0 34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#f5550526;color:#ff8a4c}
+.srv-hint .hi svg{width:19px;height:19px}
+.srv-hint b{color:#fff;font-weight:700;display:block;margin-bottom:2px}
+.srv-hint .x{margin-left:auto;flex:0 0 auto;border:0;background:none;color:#ffb08a;font-size:18px;line-height:1;padding:2px 4px;border-radius:6px}
+.srv-hint .x:hover{background:#ffffff14}
 
 .wrap{padding:0 clamp(14px,4vw,28px);display:flex;flex-direction:column;gap:20px;position:relative;z-index:5;min-width:0;width:100%}
 
@@ -99,6 +118,15 @@ main{max-width:1200px;margin:auto;padding:0 0 60px;display:flex;flex-direction:c
 
 .note{font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
 .err{padding:20px;margin:0 clamp(14px,4vw,28px);border:1px solid #f5550555;border-radius:12px;background:#f5550514;color:#ffb08a;font-size:14px;overflow-wrap:anywhere}
+
+/* ---------- fullscreen / landscape ---------- */
+.stage:fullscreen{max-height:none;aspect-ratio:auto;width:100vw;height:100vh}
+.stage:-webkit-full-screen{max-height:none;aspect-ratio:auto;width:100vw;height:100vh}
+.stage.rotated{position:fixed;inset:0;width:100vw;height:100vh;max-height:none;z-index:9999;background:#000;aspect-ratio:auto}
+.stage.rotated iframe{transform:rotate(90deg);transform-origin:center center;width:100vh;height:100vw;left:50%;top:50%;margin-left:-50vh;margin-top:-50vw}
+@media(min-width:1024px){
+  .stage{max-height:70vh}
+}
 </style>
 </head>
 <body>
@@ -112,7 +140,29 @@ main{max-width:1200px;margin:auto;padding:0 0 60px;display:flex;flex-direction:c
 </header>
 
 <main id="app">
-  <div class="stage"><div class="loading"><div class="spinner"></div><span>Loading player…</span></div></div>
+  <div class="stage" id="stage"><div class="loading"><div class="spinner"></div><span>Loading player…</span></div></div>
+
+  <div class="controls" id="controls">
+    <button class="ctrl" id="btnPlay" type="button" aria-label="Play or pause">
+      <svg id="icoPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <span id="lblPlay">Pause</span>
+    </button>
+    <button class="ctrl" id="btnMute" type="button" aria-label="Mute or unmute">
+      <svg id="icoMute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      <span id="lblMute">Mute</span>
+    </button>
+    <button class="ctrl" id="btnFull" type="button" aria-label="Fullscreen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3m13 5h3a2 2 0 0 0 2-2v-3"/></svg>
+      <span>Fullscreen</span>
+    </button>
+  </div>
+
+  <div class="srv-hint" id="srvHint">
+    <span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
+    <span><b>Video not loading?</b>If the first server doesn't play, tap another server above — some titles work better on Multi or Stream 3/4/5.</span>
+    <button class="x" id="hintX" type="button" aria-label="Dismiss">×</button>
+  </div>
+
   <div class="wrap">
     <div id="info"></div>
     <section class="servers">
@@ -143,7 +193,10 @@ const state = {
   episode: Number(q.get("episode") || 1),
   stream: Math.min(5, Math.max(1, Number(q.get("stream") || 1))),
   data: null,
-  imdb: ""
+  imdb: "",
+  muted: false,
+  playing: true,
+  rotated: false
 };
 
 /* 5 streams */
@@ -205,7 +258,7 @@ function play() {
     imdb: state.imdb
   });
   const title = state.data?.title || state.data?.name || "Player";
-  const stage = document.querySelector(".stage");
+  const stage = $("#stage");
   if (s.sandbox) {
     stage.innerHTML = `<iframe
       id="matchPlayer"
@@ -227,6 +280,115 @@ function play() {
     ></iframe>`;
   }
 }
+
+/* ---------- player controls ---------- */
+function postMsg(type, value) {
+  const f = document.getElementById("matchPlayer");
+  if (!f || !f.contentWindow) return;
+  try {
+    f.contentWindow.postMessage(JSON.stringify({ type, value }), "*");
+  } catch {}
+  try {
+    f.contentWindow.postMessage({ type, value }, "*");
+  } catch {}
+}
+
+function updatePlayUI() {
+  const ico = $("#icoPlay"), lbl = $("#lblPlay");
+  if (state.playing) {
+    ico.innerHTML = '<path d="M8 5v14l11-7z"/>';
+    lbl.textContent = "Pause";
+  } else {
+    ico.innerHTML = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+    lbl.textContent = "Play";
+  }
+}
+
+function updateMuteUI() {
+  const ico = $("#icoMute"), lbl = $("#lblMute"), btn = $("#btnMute");
+  btn.classList.toggle("on", state.muted);
+  if (state.muted) {
+    ico.innerHTML = '<path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m17 9 4 6m0-6-4 6"/>';
+    lbl.textContent = "Unmute";
+  } else {
+    ico.innerHTML = '<path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>';
+    lbl.textContent = "Mute";
+  }
+}
+
+$("#btnPlay").addEventListener("click", () => {
+  state.playing = !state.playing;
+  updatePlayUI();
+  postMsg("play", state.playing);
+  postMsg(state.playing ? "resume" : "pause", state.playing);
+});
+
+$("#btnMute").addEventListener("click", () => {
+  state.muted = !state.muted;
+  updateMuteUI();
+  postMsg("mute", state.muted);
+  postMsg("setVolume", state.muted ? 0 : 1);
+});
+
+/* fullscreen + landscape rotation */
+async function enterFullscreen() {
+  const stage = $("#stage");
+  try {
+    if (stage.requestFullscreen) await stage.requestFullscreen();
+    else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen();
+  } catch {}
+  try {
+    if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape");
+  } catch {}
+  // fallback: rotate iframe on small portrait screens
+  if (window.innerHeight > window.innerWidth && window.innerWidth < 768) {
+    stage.classList.add("rotated");
+    state.rotated = true;
+  }
+  setTimeout(() => postMsg("fullscreen", true), 150);
+}
+
+function exitFullscreen() {
+  const stage = $("#stage");
+  if (stage.classList.contains("rotated")) {
+    stage.classList.remove("rotated");
+    state.rotated = false;
+  }
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+  } catch {}
+  try {
+    if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+  } catch {}
+  postMsg("fullscreen", false);
+}
+
+$("#btnFull").addEventListener("click", () => {
+  const inFs = document.fullscreenElement || document.webkitFullscreenElement || state.rotated;
+  if (inFs) exitFullscreen();
+  else enterFullscreen();
+});
+
+document.addEventListener("fullscreenchange", () => {
+  const stage = $("#stage");
+  const fs = !!document.fullscreenElement;
+  stage.classList.toggle("rotated", false);
+  state.rotated = false;
+  if (!fs) postMsg("fullscreen", false);
+});
+document.addEventListener("webkitfullscreenchange", () => {
+  if (!document.webkitFullscreenElement) postMsg("fullscreen", false);
+});
+
+/* hint dismiss */
+$("#hintX").addEventListener("click", () => {
+  const h = $("#srvHint");
+  h.style.transition = "opacity .25s ease,transform .25s ease";
+  h.style.opacity = "0";
+  h.style.transform = "translateY(-6px)";
+  setTimeout(() => h.remove(), 260);
+});
 
 function renderServers() {
   $("#servers").innerHTML = STREAMS.map(s => `
@@ -340,6 +502,8 @@ async function boot() {
   renderServers();
   play();
   renderDownload(d);
+  updatePlayUI();
+  updateMuteUI();
 
   if (state.type === "tv") {
     const seasons = (d.seasons || []).filter(s => s.season_number >= 0);
