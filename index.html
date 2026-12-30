@@ -648,13 +648,16 @@ header{z-index:40}#find{z-index:35;padding-top:80px}.tabs{z-index:45}.scrim{z-in
 
 
 </style><style>
-.sp{position:relative;isolation:isolate;overflow:hidden;min-height:230px}
-.sp .shead{margin:0 0 4px}
+.sp{position:relative;isolation:isolate;overflow:hidden}
+.sp:empty{min-height:180px}
+.sp .shead{margin:0 0 12px}
+.sp .shead+p{margin:-8px 0 12px}
 .sp>p{margin:0;padding:0 4%;color:#9aa0b0;font:500 12px var(--font)}
-.sp.hub{padding:150px 0 14px!important}
-.sp-bg{position:absolute;inset:0;z-index:-1;background:center top/cover}
+.sp.hub{padding:260px 0 0!important}
+.sp-bg{position:absolute;inset:0;z-index:-1;display:block}
+.sp-bg img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
 .sp-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(#08090d00 25%,#08090dcc 60%,#08090d)}
-.sp-row{display:flex;gap:12px;overflow-x:auto;padding:12px 4% 4px;scroll-snap-type:x mandatory;scroll-padding:0 4%;scrollbar-width:none}
+.sp-row{display:flex;gap:12px;overflow-x:auto;padding:0 4%;scroll-snap-type:x mandatory;scroll-padding:0 4%;scrollbar-width:none}
 .spc{flex:0 0 clamp(170px,23vw,300px);min-width:0;scroll-snap-align:start;color:#fff;text-decoration:none}
 .spc i{display:block;position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#171a24;box-shadow:0 0 0 1px #ffffff30}
 .spc img{width:100%;height:100%;object-fit:cover}
@@ -665,6 +668,20 @@ header{z-index:40}#find{z-index:35;padding-top:80px}.tabs{z-index:45}.scrim{z-in
 .sp.wide .spc img{animation:pan 9s ease-in-out infinite alternate}
 @keyframes pan{from{transform:scale(1.02)}to{transform:scale(1.18) translateX(-4%)}}
 @media(prefers-reduced-motion:reduce){.sp.wide .spc img{animation:none}}
+.sp-wrap{position:relative}
+.sp-go{display:none;position:absolute;top:35%;z-index:3;width:44px;height:44px;border:1px solid #ffffff40;border-radius:50%;background:#000c;color:#fff;font-size:24px;cursor:pointer}
+.sp-go.l{left:8px}.sp-go.r{right:8px}
+@media(hover:hover) and (min-width:701px){.sp-go{display:block}}
+.sp-ban{display:block;position:relative;margin:0 4% 12px;aspect-ratio:21/7;border-radius:14px;overflow:hidden;background:#14182a;color:#fff;text-decoration:none}
+.sp-ban img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:fade 12s infinite}
+.sp-ban img:nth-child(2){animation-delay:4s}.sp-ban img:nth-child(3){animation-delay:8s}
+@keyframes fade{0%{opacity:0;transform:scale(1)}8%,33%{opacity:1}41%,100%{opacity:0;transform:scale(1.12)}}
+.sp-ban span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:6px;padding:14px;background:linear-gradient(90deg,#000d,#0000 75%);font:800 clamp(17px,3vw,34px) var(--font)}
+.sp-ban em{font:700 12px var(--font);font-style:normal;background:#fff;color:#000;padding:7px 14px;border-radius:8px}
+.sp.actors .spc{flex:0 0 clamp(108px,12vw,170px)}
+.sp.actors .spc i{aspect-ratio:3/4}
+@media(max-width:700px){.sp.hub{padding-top:105vw!important}.sp.hub .sp-bg{bottom:auto;height:150vw}.sp-ban{aspect-ratio:16/9}}
+@media(prefers-reduced-motion:reduce){.sp-ban img{animation:none}.sp-ban img:first-child{opacity:1}}
 </style>
 </head><body>
 <header>
@@ -850,11 +867,11 @@ const epCard = (t, e) => pxCard(`play.html?type=tv&id=${Number(t.id)}&season=${N
 const filmHub = (id, title, sub) => async () => {
   const c = await get("/collection/" + id);
   const parts = c.parts.filter(m => m.backdrop_path).sort((a,b) => String(a.release_date).localeCompare(String(b.release_date)));
-  return {kind:"hub", title, sub, bg:c.backdrop_path, cards:parts.map(filmCard)};
+  return {kind:"hub", title, sub, bg:c.backdrop_path, tall:c.poster_path, cards:parts.map(filmCard)};
 };
 const showHub = (id, sub) => async () => {
   const [t, s] = await Promise.all([get("/tv/" + id), get(`/tv/${id}/season/1`)]);
-  return {kind:"hub", title:t.name, sub, bg:t.backdrop_path, cards:s.episodes.filter(e => e.still_path).map(e => epCard(t, e))};
+  return {kind:"hub", title:t.name, sub, bg:t.backdrop_path, tall:t.poster_path, cards:s.episodes.filter(e => e.still_path).map(e => epCard(t, e))};
 };
 const newEpisodes = async () => {
   const list = (await get("/tv/on_the_air")).results.slice(0,12);
@@ -877,14 +894,31 @@ const world = (title, type, params) => async () => {
   return {kind:"wide", title, cards:d.results.filter(x => x.backdrop_path).slice(0,12).map(x => type === "tv" ? pxCard("#tv/" + Number(x.id), x.backdrop_path, x.name, day(x.first_air_date)) : filmCard(x))};
 };
 
+const banner4 = (title, ids) => async () => {
+  const sets = await Promise.all(ids.map(id => get("/collection/" + id)));
+  const films = sets.flatMap(c => c.parts).filter(m => m.backdrop_path && m.release_date && new Date(m.release_date) <= new Date()).sort((a,b) => a.release_date.localeCompare(b.release_date));
+  const top = `<a class="sp-ban" href="movie.html?id=${Number(films[0].id)}">${sets.slice(0,3).map((c,i) => `<img src="${tm(c.backdrop_path || films[i].backdrop_path,"w1280")}" alt="">`).join("")}<span>${esc(title)}: ${films.length}-movie collection<em>Watch now</em></span></a>`;
+  return {title, top, cards:films.map(filmCard)};
+};
+const actors = (title, names) => async () => {
+  const found = await Promise.all(names.map(n => get("/search/person", {query:n}).then(d => d.results[0]).catch(() => null)));
+  return {kind:"actors", title, cards:found.filter(x => x?.profile_path).map(x => {
+    SECTIONS["ac" + x.id] = [x.name, "/discover/movie", {with_cast:x.id, sort_by:"popularity.desc"}];
+    return pxCard("#view/ac" + Number(x.id), x.profile_path, x.name);
+  })};
+};
+
 const SPOTS = [
   filmHub(1241, "Welcome to Hogwarts", "All the Harry Potter films, in order"),
+  banner4("Spider-Man", [556, 125574, 531241]),
   newEpisodes,
+  actors("Browse by actors", ["Shah Rukh Khan","Allu Arjun","Prabhas","Vijay","Mammootty","Deepika Padukone","Tom Cruise","Tom Hanks"]),
   studios,
+  banner4("Avengers", [86311]),
   world("Korean dramas", "tv", {with_original_language:"ko", with_genres:18}),
   showHub(1399, "Start from season 1"),
-  filmHub(86311, "Avengers assemble", "The team films, in order"),
   world("Anime", "tv", {with_original_language:"ja", with_genres:16}),
+  actors("Global stars", ["Leonardo DiCaprio","Robert Downey Jr.","Scarlett Johansson","Keanu Reeves","Zendaya","Jackie Chan"]),
   showHub(66732, "Start from season 1"),
   filmHub(119, "Journey to Middle-earth", "The Lord of the Rings"),
   world("Spanish-language hits", "movie", {with_original_language:"es"})
@@ -896,7 +930,8 @@ const spotWatcher = new IntersectionObserver(es => es.forEach(async ({isIntersec
     const d = await SPOTS[target.dataset.spot]();
     if (!target.isConnected) return;
     target.className = "sec sp " + (d.kind || "");
-    target.innerHTML = `${d.bg ? `<div class="sp-bg" style="background-image:url(${tm(d.bg,"w1280")})"></div>` : ""}${head(esc(d.title))}${d.sub ? `<p>${esc(d.sub)}</p>` : ""}<div class="sp-row">${d.cards.join("")}</div>`;
+    target.innerHTML = `${d.bg ? `<picture class="sp-bg">${d.tall ? `<source media="(max-width:700px)" srcset="${tm(d.tall,"w780")}">` : ""}<img src="${tm(d.bg,"w1280")}" alt=""></picture>` : ""}${head(esc(d.title))}${d.sub ? `<p>${esc(d.sub)}</p>` : ""}${d.top || ""}<div class="sp-wrap"><button class="sp-go l" aria-label="Scroll left">‹</button><div class="sp-row">${d.cards.join("")}</div><button class="sp-go r" aria-label="Scroll right">›</button></div>`;
+    target.querySelectorAll(".sp-go").forEach(b => b.onclick = () => { const r = target.querySelector(".sp-row"); r.scrollBy({left:(b.classList.contains("l") ? -.85 : .85) * r.clientWidth, behavior:"smooth"}); });
   } catch { target.remove(); }
 }), {rootMargin:"500px"});
 function weave() {
@@ -1224,6 +1259,8 @@ function route() {
   const view = h.match(/^view\/(\w+)$/), plat = h.match(/^ott\/(\d+)$/);
   const g = view?.[1].match(/^g(\d+)([a-z]{2})$/);
   if (g && !SECTIONS[view[1]]) SECTIONS[view[1]] = ["Movies", "/discover/movie", {with_genres:g[1], with_original_language:g[2], sort_by:"popularity.desc"}];
+  const person = view?.[1].match(/^(ac|st)(\d+)$/);
+  if (person && !SECTIONS[view[1]]) SECTIONS[view[1]] = ["Movies", "/discover/movie", {[person[1] === "ac" ? "with_cast" : "with_companies"]:person[2], sort_by:"popularity.desc"}];
   if (view && SECTIONS[view[1]]) return listing(run, ...SECTIONS[view[1]]).catch(fail);
   if (plat || h === "otts") return ottPage(run, plat?.[1]).catch(fail);
   const tv = h.match(/^tv\/(\d+)$/);
