@@ -1010,11 +1010,11 @@ const tvRow = (title, kind, names) => async () => {
   return {kind, title, cards:found.filter(x => x?.backdrop_path).map(x => pxCard("#tv/" + Number(x.id), x.backdrop_path, x.name, day(x.first_air_date), "", tvItem(x)))};
 };
 const SPOTS = [
-  featured(0),
   firstEpisodes(1),
   tvRow("Indian web series everyone talks about", "wide", ["Panchayat","India's Got Latent","Mirzapur","The Family Man","Scam 1992","Kota Factory","Gullak","Aspirants","Sacred Games","Farzi","Paatal Lok"]),
   filmHub(1241, "Welcome to Hogwarts", "All the Harry Potter films, in order"),
   banner4("Spider-Man", [556, 125574, 531241], ["Tobey Maguire","Tom Holland","Andrew Garfield"]),
+  featured(0),
   newEpisodes,
   world("Blockbusters from Indian cinema", "movie", {with_origin_country:"IN", sort_by:"revenue.desc"}),
   tvRow("Top 10 Indian binge picks", "rank", ["Asur","Delhi Crime","Special Ops","Rocket Boys","Jamtara","Criminal Justice","Aarya","Breathe","Maharani","Yeh Meri Family"]),
@@ -1053,25 +1053,28 @@ function featured(i) {
     /* clean artwork with no lettering on it, when the film has some */
     const star = films.find(m => m.backdrop_path);
     const art = star && (await get(`/movie/${star.id}/images`, {include_image_language:"null"}).catch(() => null))?.backdrops?.[0]?.file_path;
-    return {kind:"feat", title, sub:"Featured collection", tint, bg:art || star?.backdrop_path,
+    return {kind:i === 0 ? "feat bolly" : "feat", title, sub:"Featured collection", tint, bg:i === 0 ? "" : art || star?.backdrop_path,
       cards:films.map(m => pxCard("movie.html?id=" + Number(m.id), m.poster_path, m.title, "", "", m)),
       foot:`<a class="feat-all" href="#view/${id}">Explore All</a>`};
   };
 }
+const INDIAN_SHOWS = ["Panchayat","India's Got Latent","Mirzapur","The Family Man","Scam 1992","Kota Factory","Gullak","Aspirants","Sacred Games","Farzi","Paatal Lok","TVF Pitchers"];
 function firstEpisodes(page) {
   return async () => {
-    const list = (await get("/tv/popular", {page})).results.filter(t => t.backdrop_path).slice(0, 10);
+    const list = page === 1
+      ? (await Promise.all(INDIAN_SHOWS.map(n => get("/search/tv", {query:n}).then(d => d.results[0]).catch(() => null)))).filter(Boolean)
+      : (await get("/tv/popular", {page})).results.filter(t => t.backdrop_path).slice(0, 10);
     const cards = await Promise.all(list.map(async x => {
       const [t, season] = await Promise.all([
         get("/tv/" + x.id, {append_to_response:"images", include_image_language:"en,hi,null"}).catch(() => null),
         get(`/tv/${x.id}/season/1`).catch(() => null)]);
-      const ep = season?.episodes?.[0];
+      const ep = season?.episodes?.[0] || (page === 1 ? {} : null);
       if (!t || !ep) return "";
       const logo = t.images?.logos?.find(l => l.file_path.endsWith(".png")), mins = ep.runtime;
       seen[t.id] = tvItem(t);
       return `<a class="pc spc ep1" data-id="${Number(t.id)}" href="play.html?type=tv&id=${Number(t.id)}&season=1&episode=1"><span class="art"><img loading="lazy" src="${tm(ep.still_path || t.backdrop_path,"w780")}" alt=""><em>${mins ? (mins >= 60 ? Math.floor(mins/60) + "h " : "") + (mins % 60) + "m" : ""}<i>▶</i></em></span>${logo ? `<span class="nm"><img src="${tm(logo.file_path,"w300")}" alt="${esc(t.name)}"></span>` : `<span class="nm">${esc(t.name)}</span>`}<b>S1:E1 — ${esc(ep.name || "Episode 1")}</b><small>${esc(t.genres?.[0]?.name || "")}</small></a>`;
     }));
-    return {kind:"first", title:"Rewatch these first episodes", cards:cards.filter(Boolean)};
+    return {kind:"first", title:page === 1 ? "First episodes of hit Indian shows" : "Rewatch these first episodes", cards:cards.filter(Boolean)};
   };
 }
 function spotAt(n) {
@@ -1819,5 +1822,14 @@ html.light .flake{background:#345;box-shadow:none}
 .shead h2,.sp .shead h2,.sp.feat .shead h2,.mvp h3,.more h2{display:flex;align-items:flex-start;gap:11px;font:800 clamp(16px,4.2vw,20px)/1.25 "Inter",var(--font)!important;letter-spacing:-.015em}
 .sp.feat .shead h2{font-size:clamp(21px,5.6vw,30px)!important;letter-spacing:.01em;max-width:none}
 .shead h2::before,.mvp h3::before,.more h2::before{content:""!important;display:block!important;flex:none;width:8px;height:8px;margin:calc(.625em - 4px) 0 0 3px;border:0;border-radius:50%;background:#ff7a1a;box-shadow:0 0 0 3px #ff7a1a33,0 0 10px 1px #ff7a1a99;transform:none}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&display=swap" rel="stylesheet">
+<style>
+/* Bollywood section: cinema-marquee background and poster-style title */
+.sp.feat.bolly{padding:34px 0 24px!important;background:radial-gradient(ellipse 90% 55% at 50% 0,#ffb3473d,transparent 70%),repeating-conic-gradient(from 0deg at 50% -8%,#ffffff0d 0 5deg,transparent 5deg 14deg),linear-gradient(165deg,#a3104f 0,#5b0a4a 45%,#22063a 100%)}
+.sp.feat.bolly::before,.sp.feat.bolly::after{content:"";position:absolute;left:0;right:0;height:8px;background:radial-gradient(circle,#ffe08a 0 2.5px,#ffb02055 3.5px,transparent 4.5px) 0 0/18px 8px repeat-x}
+.sp.feat.bolly::before{top:8px}.sp.feat.bolly::after{bottom:6px}
+.sp.feat.bolly .shead h2{font:400 clamp(27px,7.6vw,46px)/1.25 "Rozha One",Georgia,serif!important;text-transform:none;letter-spacing:.01em;color:transparent!important;background:linear-gradient(180deg,#fff6c9 15%,#ffc93c 55%,#ff8a1f 90%);-webkit-background-clip:text;background-clip:text;text-shadow:none!important;filter:drop-shadow(0 3px 0 #4a0526)}
+.sp.feat.bolly .shead+p{color:#ffd9a0}
 </style>
 </body></html>
