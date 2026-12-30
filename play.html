@@ -6,8 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Match Dekho | Play</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
-
-  <style>
+<style>
 :root{--font:"Outfit",system-ui,sans-serif;--bg:#08090d;--card:#11151e;--line:#ffffff1c;--accent:#f55505;--muted:#9aa0b0;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:#e4e6ec;font-family:var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -34,7 +33,7 @@ header.scrolled{background:#08090df5}
 /* ---------- layout ---------- */
 main{max-width:1200px;margin:auto;padding:0 0 60px;display:flex;flex-direction:column;gap:26px;width:100%}
 .stage-wrap{position:relative;width:100%}
-.stage{width:100%;aspect-ratio:16/9;background:#000;position:relative;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);z-index:1}
+.stage{width:100%;aspect-ratio:16/9;background:#000;position:relative;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);z-index:1;max-height:calc(100vh - 140px)}
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);font-size:13px;background:#0b0d12}
 .spinner{width:34px;height:34px;border:3px solid #ffffff22;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
@@ -53,20 +52,13 @@ main{max-width:1200px;margin:auto;padding:0 0 60px;display:flex;flex-direction:c
 .fs-btn:active{transform:translateY(0)}
 .fs-btn svg{width:16px;height:16px}
 
-/* ---------- TRUE FULLSCREEN + 90° ROTATE on the IFRAME only ---------- */
-/* Fixed full-viewport overlay containing only the rotated iframe */
-body.fs-active{overflow:hidden}
-body.fs-active .stage iframe{
-  position:fixed;
-  top:50%;
-  left:50%;
-  width:100vh;
-  height:100vw;
-  transform:translate(-50%,-50%) rotate(90deg);
-  transform-origin:center center;
-  z-index:9999;
-  background:#000;
-  border:0;
+/* ---------- fullscreen / landscape (your concept) ---------- */
+.stage:fullscreen{max-height:none;aspect-ratio:auto;width:100vw;height:100vh}
+.stage:-webkit-full-screen{max-height:none;aspect-ratio:auto;width:100vw;height:100vh}
+.stage.rotated{position:fixed;inset:0;width:100vw;height:100vh;max-height:none;z-index:9999;background:#000;aspect-ratio:auto}
+.stage.rotated iframe{transform:rotate(90deg);transform-origin:center center;width:100vh;height:100vw;left:50%;top:50%;margin-left:-50vh;margin-top:-50vw}
+@media(min-width:1024px){
+  .stage{max-height:70vh}
 }
 
 .wrap{padding:0 clamp(14px,4vw,28px);display:flex;flex-direction:column;gap:20px;position:relative;z-index:5;min-width:0;width:100%}
@@ -144,7 +136,7 @@ body.fs-active .stage iframe{
 
 <main id="app">
   <div class="stage-wrap">
-    <div class="stage"><div class="loading"><div class="spinner"></div><span>Loading player…</span></div></div>
+    <div class="stage" id="stage"><div class="loading"><div class="spinner"></div><span>Loading player…</span></div></div>
     <button class="fs-btn" id="fsBtn" type="button" aria-label="Fullscreen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
       <span>Fullscreen</span>
@@ -185,7 +177,8 @@ const state = {
   stream: Math.min(5, Math.max(1, Number(q.get("stream") || 1))),
   data: null,
   imdb: "",
-  indian: false
+  indian: false,
+  rotated: false
 };
 
 /* 5 streams */
@@ -232,8 +225,7 @@ function detectIndian(d) {
   const lang = (d.original_language || "").toLowerCase();
   if (INDIAN_LANGS.includes(lang)) return true;
   const countries = d.origin_country || [];
-  if (countries.some(c => String(c).toUpperCase() === "IN")) return true;
-  return false;
+  return countries.some(c => String(c).toUpperCase() === "IN");
 }
 
 function syncUrl() {
@@ -257,92 +249,94 @@ function play() {
     imdb: state.imdb
   });
   const title = state.data?.title || state.data?.name || "Player";
-  const stage = document.querySelector(".stage");
-  const iframeAttrs = `allowfullscreen allow="encrypted-media; fullscreen; autoplay" loading="eager" title="${esc(title)}"`;
+  const stage = $("#stage");
   if (s.sandbox) {
-    stage.innerHTML = `<iframe id="matchPlayer" src="${esc(src)}" ${iframeAttrs} sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"></iframe>`;
+    stage.innerHTML = `<iframe
+      id="matchPlayer"
+      src="${esc(src)}"
+      allowfullscreen
+      allow="encrypted-media; fullscreen; autoplay"
+      loading="eager"
+      title="${esc(title)}"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
+    ></iframe>`;
   } else {
-    stage.innerHTML = `<iframe id="matchPlayer" src="${esc(src)}" ${iframeAttrs}></iframe>`;
+    stage.innerHTML = `<iframe
+      id="matchPlayer"
+      src="${esc(src)}"
+      allowfullscreen
+      allow="encrypted-media; fullscreen; autoplay"
+      loading="eager"
+      title="${esc(title)}"
+    ></iframe>`;
   }
 }
 
-/* ---------- TRUE FULLSCREEN + 90° ROTATE on iframe only ---------- */
-let fsOn = false;
-
-function enterFs() {
-  const iframe = document.getElementById("matchPlayer");
-  if (!iframe) return;
-  fsOn = true;
-  document.body.classList.add("fs-active");
-  updateFsButton(true);
-
-  const applyRotate = () => {
-    iframe.style.position = "fixed";
-    iframe.style.top = "50%";
-    iframe.style.left = "50%";
-    iframe.style.width = "100vh";
-    iframe.style.height = "100vw";
-    iframe.style.transform = "translate(-50%,-50%) rotate(90deg)";
-    iframe.style.transformOrigin = "center center";
-    iframe.style.zIndex = "9999";
-    iframe.style.background = "#000";
-    iframe.style.border = "0";
-  };
-
-  const req = iframe.requestFullscreen || iframe.webkitRequestFullscreen || iframe.msRequestFullscreen;
-  if (req) {
-    Promise.resolve(req.call(iframe)).then(applyRotate).catch(applyRotate);
-  } else {
-    applyRotate();
+/* ---------- fullscreen + landscape rotation (YOUR concept) ---------- */
+async function enterFullscreen() {
+  const stage = $("#stage");
+  try {
+    if (stage.requestFullscreen) await stage.requestFullscreen();
+    else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen();
+  } catch {}
+  try {
+    if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape");
+  } catch {}
+  // fallback: rotate iframe on small portrait screens
+  if (window.innerHeight > window.innerWidth && window.innerWidth < 768) {
+    stage.classList.add("rotated");
+    state.rotated = true;
   }
 }
 
-function exitFs() {
-  fsOn = false;
-  const iframe = document.getElementById("matchPlayer");
-  document.body.classList.remove("fs-active");
-  if (iframe) {
-    iframe.style.removeProperty("position");
-    iframe.style.removeProperty("top");
-    iframe.style.removeProperty("left");
-    iframe.style.removeProperty("width");
-    iframe.style.removeProperty("height");
-    iframe.style.removeProperty("transform");
-    iframe.style.removeProperty("transform-origin");
-    iframe.style.removeProperty("z-index");
-    iframe.style.removeProperty("background");
-    iframe.style.removeProperty("border");
+function exitFullscreen() {
+  const stage = $("#stage");
+  if (stage.classList.contains("rotated")) {
+    stage.classList.remove("rotated");
+    state.rotated = false;
   }
-  const nativeEl = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
-  if (nativeEl) {
-    const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-    if (exit) Promise.resolve(exit.call(document)).catch(() => {});
-  }
-  document.documentElement.style.overflow = "";
-  updateFsButton(false);
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+  } catch {}
+  try {
+    if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+  } catch {}
 }
-
-function toggleFs() { fsOn ? exitFs() : enterFs(); }
 
 function updateFsButton(on) {
-  const btn = document.getElementById("fsBtn");
+  const btn = $("#fsBtn");
   if (!btn) return;
   const span = btn.querySelector("span");
   if (span) span.textContent = on ? "Exit Fullscreen" : "Fullscreen";
   btn.setAttribute("aria-label", on ? "Exit fullscreen" : "Fullscreen");
 }
 
-document.getElementById("fsBtn").addEventListener("click", toggleFs);
-document.addEventListener("keydown", e => { if (e.key === "Escape" && fsOn) exitFs(); });
+$("#fsBtn").addEventListener("click", () => {
+  const stage = $("#stage");
+  const inFs = document.fullscreenElement || document.webkitFullscreenElement || state.rotated;
+  if (inFs) {
+    exitFullscreen();
+    updateFsButton(false);
+  } else {
+    enterFullscreen().then(() => updateFsButton(true));
+  }
+});
 
-["fullscreenchange", "webkitfullscreenchange", "msfullscreenchange"].forEach(ev => {
-  document.addEventListener(ev, () => {
-    const active = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
-    if (!active && fsOn) exitFs();
-  });
+document.addEventListener("fullscreenchange", () => {
+  const stage = $("#stage");
+  const fs = !!document.fullscreenElement;
+  stage.classList.toggle("rotated", false);
+  state.rotated = false;
+  updateFsButton(fs);
+});
+document.addEventListener("webkitfullscreenchange", () => {
+  const fs = !!document.webkitFullscreenElement;
+  updateFsButton(fs);
 });
 
 function renderServers() {
+  // Binge first ONLY for Indian content; otherwise natural order
   const list = state.indian
     ? [...STREAMS].sort((a, b) => (a.n === BINGE_ID ? -1 : b.n === BINGE_ID ? 1 : a.n - b.n))
     : STREAMS;
