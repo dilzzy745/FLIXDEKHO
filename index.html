@@ -647,7 +647,25 @@ header{z-index:40}#find{z-index:35;padding-top:80px}.tabs{z-index:45}.scrim{z-in
 }
 
 
-</style></head><body>
+</style><style>
+.sp{position:relative;isolation:isolate;padding:22px 0!important;overflow:hidden;min-height:250px}
+.sp-bg{position:absolute;inset:0;z-index:-1;background:center top/cover;-webkit-mask:linear-gradient(#000 45%,#0000);mask:linear-gradient(#000 45%,#0000);opacity:.6}
+.sp h2{margin:0;padding:0 4%;font:800 clamp(20px,3vw,30px) var(--font);color:#fff}
+.sp>p{margin:4px 0 0;padding:0 4%;color:#c3c7d2;font-size:13px}
+.sp.hub h2{padding-top:110px}
+.sp-row{display:flex;gap:14px;overflow-x:auto;padding:16px 4% 4px;scroll-snap-type:x mandatory;scroll-padding:0 4%;scrollbar-width:none}
+.px{flex:0 0 clamp(220px,26vw,340px);scroll-snap-align:start;color:#fff;text-decoration:none}
+.px i{display:block;position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#171a24;box-shadow:0 0 0 1px #e8c47a55}
+.px img{width:100%;height:100%;object-fit:cover}
+.px .lg{position:absolute;left:12px;bottom:10px;width:40%;height:38%;object-fit:contain;object-position:left bottom;filter:brightness(0) invert(1)}
+.px b{display:block;margin-top:9px;font:700 14px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.px small{color:#9aa0b0;font-size:12px}
+.sp.live .px{flex-basis:clamp(260px,38vw,500px)}
+.sp.live .px img{animation:pan 9s ease-in-out infinite alternate}
+@keyframes pan{from{transform:scale(1.02)}to{transform:scale(1.18) translateX(-4%)}}
+@media(prefers-reduced-motion:reduce){.sp.live .px img{animation:none}}
+</style>
+</head><body>
 <header>
   <button class="menu" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
   <a href="index.html" class="brand" aria-label="MatchDekho"><img src="https://imgh.in/host/bfpz0q" alt="MatchDekho"></a>
@@ -823,6 +841,74 @@ async function ottPage(run, id) {
 }
 const skeleton = () => `<div class="sk">${'<div class="w-32 shrink-0 md:w-48"><i></i><u></u><u></u></div>'.repeat(9)}</div>`;
 let watcher;
+/* ---------- premium rows after every 4 sections ---------- */
+const pxCard = (href, pic, name, sub, logo) => `<a class="px" href="${href}"><i><img loading="lazy" src="${tm(pic,"w780")}" alt="">${logo ? `<img class="lg" src="${tm(logo,"w300")}" alt="">` : ""}</i><b>${esc(name)}</b><small>${esc(sub || "")}</small></a>`;
+const filmCard = m => pxCard("movie.html?id=" + Number(m.id), m.backdrop_path, m.title, day(m.release_date));
+const epCard = (t, e) => pxCard(`play.html?type=tv&id=${Number(t.id)}&season=${Number(e.season_number)}&episode=${Number(e.episode_number)}`, e.still_path || t.backdrop_path, e.name || t.name, `${t.name} S${Number(e.season_number)} E${Number(e.episode_number)}, ${day(e.air_date)}`);
+
+const filmHub = (id, title, sub) => async () => {
+  const c = await get("/collection/" + id);
+  const parts = c.parts.filter(m => m.backdrop_path).sort((a,b) => String(a.release_date).localeCompare(String(b.release_date)));
+  return {kind:"hub", title, sub, bg:c.backdrop_path, cards:parts.map(filmCard)};
+};
+const showHub = (id, sub) => async () => {
+  const [t, s] = await Promise.all([get("/tv/" + id), get(`/tv/${id}/season/1`)]);
+  return {kind:"hub", title:t.name, sub, bg:t.backdrop_path, cards:s.episodes.filter(e => e.still_path).map(e => epCard(t, e))};
+};
+const newEpisodes = async () => {
+  const list = (await get("/tv/on_the_air")).results.slice(0,12);
+  const full = await Promise.all(list.map(x => get("/tv/" + x.id).catch(() => null)));
+  return {title:"Newly added episodes", cards:full.filter(t => t?.last_episode_to_air).map(t => epCard(t, t.last_episode_to_air))};
+};
+const studios = async () => {
+  const ids = [420, 3, 174, 2, 33, 1569, 521, 10342];
+  const cards = await Promise.all(ids.map(async id => {
+    SECTIONS["st" + id] = SECTIONS["st" + id] || ["Studio films", "/discover/movie", {with_companies:id, sort_by:"popularity.desc"}];
+    const [c, d] = await Promise.all([get("/company/" + id), get("/discover/movie", SECTIONS["st" + id][2])]);
+    SECTIONS["st" + id][0] = c.name;
+    const pic = d.results.find(m => m.backdrop_path);
+    return pic ? pxCard("#view/st" + id, pic.backdrop_path, c.name, "", c.logo_path) : "";
+  }));
+  return {title:"Popular studios", cards};
+};
+const world = (title, type, params) => async () => {
+  const d = await get("/discover/" + type, {sort_by:"popularity.desc", ...params});
+  return {kind:"live", title, cards:d.results.filter(x => x.backdrop_path).slice(0,12).map(x => type === "tv" ? pxCard("#tv/" + Number(x.id), x.backdrop_path, x.name, day(x.first_air_date)) : filmCard(x))};
+};
+
+const SPOTS = [
+  filmHub(1241, "Welcome to Hogwarts", "All the Harry Potter films, in order"),
+  newEpisodes,
+  studios,
+  world("Korean dramas", "tv", {with_original_language:"ko", with_genres:18}),
+  showHub(1399, "Start from season 1"),
+  filmHub(86311, "Avengers assemble", "The team films, in order"),
+  world("Anime", "tv", {with_original_language:"ja", with_genres:16}),
+  showHub(66732, "Start from season 1"),
+  filmHub(119, "Journey to Middle-earth", "The Lord of the Rings"),
+  world("Spanish-language hits", "movie", {with_original_language:"es"})
+];
+const spotWatcher = new IntersectionObserver(es => es.forEach(async ({isIntersecting, target}) => {
+  if (!isIntersecting) return;
+  spotWatcher.unobserve(target);
+  try {
+    const d = await SPOTS[target.dataset.spot]();
+    if (!target.isConnected) return;
+    target.className = "sec sp " + (d.kind || "");
+    target.innerHTML = `${d.bg ? `<div class="sp-bg" style="background-image:url(${tm(d.bg,"w1280")})"></div>` : ""}<h2>${esc(d.title)}</h2>${d.sub ? `<p>${esc(d.sub)}</p>` : ""}<div class="sp-row">${d.cards.join("")}</div>`;
+  } catch { target.remove(); }
+}), {rootMargin:"500px"});
+function weave() {
+  let count = 0, n = 0;
+  [...$("#app").querySelectorAll("section.sec")].forEach(el => {
+    if (el.dataset.spot !== undefined) { count = 0; n = Number(el.dataset.spot) + 1; return; }
+    if (++count < 4 || el.nextElementSibling?.dataset.spot !== undefined || n >= SPOTS.length) return;
+    el.insertAdjacentHTML("afterend", `<section class="sec sp" data-spot="${n++}"></section>`);
+    spotWatcher.observe(el.nextElementSibling);
+    count = 0;
+  });
+}
+
 function endless(run) {
   const langs = [["hi","Hindi"],["en","English"],["ta","Tamil"],["te","Telugu"],["ko","Korean"],["ml","Malayalam"]];
   const genres = [[28,"Action"],[35,"Comedy"],[18,"Drama"],[53,"Thriller"],[27,"Horror"],[10749,"Romance"],[878,"Sci-Fi"],[16,"Animation"],[80,"Crime"],[12,"Adventure"],[14,"Fantasy"],[9648,"Mystery"],[10751,"Family"],[36,"History"],[10752,"War"],[10402,"Music"],[99,"Documentary"],[37,"Western"],[10770,"TV Movie"]];
@@ -839,7 +925,7 @@ function endless(run) {
     const data = await Promise.all(batch.map(k => get(SECTIONS[k][1], SECTIONS[k][2]).catch(() => ({results:[]}))));
     if (run !== page) return;
     end.insertAdjacentHTML("beforebegin", batch.map((k,i) => row(SECTIONS[k][0], data[i].results, false, k)).join(""));
-    end.innerHTML = ""; busy = false;
+    end.innerHTML = ""; busy = false; weave();
     watcher.unobserve(end);
     if (next < keys.length) watcher.observe(end);
   }, {rootMargin:"600px"});
@@ -901,7 +987,7 @@ async function home(run) {
   rails(); jump();
   const recent = read("recent");
   if (recent.length) document.getElementById("s-top")?.insertAdjacentHTML("afterend", row("Recently viewed", recent));
-  if (window.IntersectionObserver) endless(run);
+  if (window.IntersectionObserver) { setTimeout(() => run === page && weave(), 300); endless(run); }
   providers().then(all => {
     if (run !== page) return;
     const topSection = document.getElementById("s-top");
