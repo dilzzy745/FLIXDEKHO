@@ -1817,6 +1817,22 @@ html.light .flake{background:#345;box-shadow:none}
 .pw:nth-child(n+4) .art img,.pc:nth-child(n+4) .art img{transition-delay:.32s!important}
 @media(prefers-reduced-motion:reduce){.md-skel-poster,.md-skel-line,.md-hero-skel,.sk i,.sk u{animation:none!important}}
 </style>
+  <style>
+/* movie page rows: scroll edge to edge, no black strip left or right */
+@media(max-width:999px){
+  html body #app .mv.mvp .shots,
+  html body #app .mv.mvp .people,
+  html body #app .mv.mvp .prov{
+    margin-left:calc(-1 * clamp(16px,4vw,64px))!important;
+    margin-right:calc(-1 * clamp(16px,4vw,64px))!important;
+    padding-left:clamp(16px,4vw,64px)!important;
+    padding-right:clamp(16px,4vw,64px)!important;
+    scroll-padding:0 clamp(16px,4vw,64px);
+    -webkit-mask-image:none!important;
+    mask-image:none!important;
+  }
+}
+  
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700&display=swap" rel="stylesheet">
 
 
