@@ -165,8 +165,8 @@ const get = async (path, params = {}) => {
   return r.json();
 };
 
-/* Default server for Indian content: Vidrift (stream 5) */
-const INDIAN_DEFAULT_ID = 5;
+/* Vidrift (stream 5) is the forced default for Indian web series (tv) */
+const VIDRIFT_ID = 5;
 const INDIAN_LANGS = ["hi","ta","te","ml","kn","bn","mr","pa","gu","ur","or","as","sa","ks","sd","ne"];
 
 const state = {
@@ -181,7 +181,7 @@ const state = {
   rotated: false
 };
 
-/* 6 streams — Hindi first in array (default for everything except Indian content) */
+/* 6 streams — Hindi first in array (default for everything except Indian web series) */
 const STREAMS = [
   {
     n: 1, name: "Hindi", sandbox: true,
@@ -258,7 +258,6 @@ function play() {
   });
   const title = state.data?.title || state.data?.name || "Player";
   const stage = $("#stage");
-  if (s.n === 5) vidriftSelectedServers.clear();
   if (s.sandbox) {
     stage.innerHTML = `<iframe
       id="matchPlayer"
@@ -280,38 +279,6 @@ function play() {
     ></iframe>`;
   }
 }
-
-/* ---------- Vidrift Hindi audio auto-selection ---------- */
-let vidriftSelectedServers = new Set();
-
-window.addEventListener("message", event => {
-  if (event.origin !== "https://embed.vidrift.net") return;
-
-  const player = document.getElementById("matchPlayer");
-  if (!player || event.source !== player.contentWindow) return;
-  if (state.stream !== 5) return;
-
-  const data = event.data;
-  if (!data || data.type !== "vidrift:state") return;
-
-  const audios = Array.isArray(data.audios) ? data.audios : [];
-  const hindi = audios.find(track =>
-    /\bhindi\b|हिन्दी|हिंदी/i.test(track.label || "")
-  );
-
-  // Keep the player's default audio if Hindi is unavailable.
-  if (!hindi) return;
-  if (String(data.audio) === String(hindi.value)) return;
-
-  const serverKey = String(data.server || "default");
-  if (vidriftSelectedServers.has(serverKey)) return;
-
-  vidriftSelectedServers.add(serverKey);
-  player.contentWindow.postMessage({
-    type: "vidrift:set",
-    audio: hindi.value
-  }, "https://embed.vidrift.net");
-});
 
 /* ---------- fullscreen + landscape rotation (your concept) ---------- */
 async function enterFullscreen() {
@@ -376,11 +343,12 @@ document.addEventListener("webkitfullscreenchange", () => {
 });
 
 function renderServers() {
-  // Indian content (movies + web series) → Vidrift first, then rest in natural order
+  // Indian WEB SERIES → Vidrift first, then the rest
+  // Indian MOVIES / everything else → natural order (Hindi first, Vidrift stays 5th)
   let list = STREAMS;
-  if (state.indian) {
-    const vidrift = STREAMS.find(s => s.n === INDIAN_DEFAULT_ID);
-    const rest = STREAMS.filter(s => s.n !== INDIAN_DEFAULT_ID);
+  if (state.type === "tv" && state.indian) {
+    const vidrift = STREAMS.find(s => s.n === VIDRIFT_ID);
+    const rest = STREAMS.filter(s => s.n !== VIDRIFT_ID);
     list = [vidrift, ...rest];
   }
   $("#servers").innerHTML = list.map(s => `
@@ -435,7 +403,7 @@ function epHref(season, episode) {
   u.set("id", String(state.id));
   u.set("season", String(season));
   u.set("episode", String(episode));
-  u.set("stream", String(state.indian ? INDIAN_DEFAULT_ID : state.stream));
+  u.set("stream", String(state.indian ? VIDRIFT_ID : state.stream));
   return "play.html?" + u.toString();
 }
 
@@ -491,13 +459,13 @@ async function boot() {
   if (!state.imdb) { try { state.imdb = (await get(`/${state.type}/${state.id}/external_ids`)).imdb_id || ""; } catch {} }
 
   state.indian = detectIndian(d);
-  if (state.indian) {
-    state.stream = INDIAN_DEFAULT_ID;
-    syncUrl();
+  // Only Indian WEB SERIES (tv) force Vidrift as default; movies + everything else default Hindi (1)
+  if (state.type === "tv" && state.indian) {
+    state.stream = VIDRIFT_ID;
   } else {
     state.stream = 1;
-    syncUrl();
   }
+  syncUrl();
 
   renderInfo(d);
   renderServers();
@@ -520,7 +488,7 @@ async function boot() {
       document.getElementById("seasonSel").onchange = e => {
         state.season = Number(e.target.value);
         state.episode = 1;
-        if (state.indian) state.stream = INDIAN_DEFAULT_ID;
+        if (state.indian) state.stream = VIDRIFT_ID;
         syncUrl();
         renderServers();
         play();
