@@ -862,7 +862,10 @@ let page = 0;
 const tuck = new ResizeObserver(es => es.forEach(e => { const w = e.target.offsetWidth; if (w) e.target.style.marginRight = -w * .25 + "px"; }));
 new MutationObserver(() => document.querySelectorAll(".rk .num:not([data-t])").forEach(n => { n.dataset.t = 1; n.style.display = "block"; tuck.observe(n, {box:"border-box"}); })).observe(document.body, {childList:true, subtree:true});
 const jump = () => document.getElementById("s-" + location.hash.slice(1))?.scrollIntoView({behavior:"smooth"});
+const TODAY = new Date(Date.now() + 19800000).toISOString().slice(0,10); /* India date */
 const SECTIONS = {
+  latest: ["Latest releases", "/discover/movie", {with_origin_country:"IN", region:REGION, with_release_type:"2|3", "primary_release_date.lte":TODAY, sort_by:"primary_release_date.desc", "vote_count.gte":1}],
+  popindia: ["Popular in India", "/discover/movie", {with_origin_country:"IN", sort_by:"popularity.desc"}],
   top: ["Top 10 this week", "/trending/movie/week"],
   now: ["In cinemas now", "/movie/now_playing", {region:REGION}],
   hindi: ["Popular in Hindi", "/discover/movie", {with_original_language:"hi", sort_by:"popularity.desc"}],
@@ -1225,11 +1228,18 @@ async function home(run) {
   const recent = read("recent");
   if (recent.length) document.getElementById("s-top")?.insertAdjacentHTML("afterend", row("Recently viewed", recent));
   if (window.IntersectionObserver) { setTimeout(() => run === page && weave(), 300); endless(run); }
+  const addIndian = async () => {
+    const ids = ["latest","popindia"];
+    const data = await Promise.all(ids.map(k => get(SECTIONS[k][1], SECTIONS[k][2]).catch(() => ({results:[]}))));
+    const after = document.getElementById("s-ott") || document.getElementById("s-top");
+    if (run !== page || !after || document.getElementById("s-latest")) return;
+    after.insertAdjacentHTML("afterend", ids.map((k,i) => row(SECTIONS[k][0], data[i].results.filter(m => m.poster_path).slice(0,20), false, k)).join(""));
+  };
   providers().then(all => {
     if (run !== page) return;
     const topSection = document.getElementById("s-top");
     if (topSection && !document.getElementById("s-ott")) topSection.insertAdjacentHTML("afterend", strip("Streaming in " + new Intl.DisplayNames(["en"],{type:"region"}).of(REGION), all.slice(0,16).map(tile).join(""), "otts", "ott"));
-  }).catch(() => {});
+  }).catch(() => {}).then(addIndian);
 }
 const player = key => location.protocol === "file:"
   ? `<div class="box">The player works only on a hosted site. <a style="color:#f55505" href="https://www.youtube.com/watch?v=${encodeURIComponent(key)}" target="_blank" rel="noopener">Watch the trailer on YouTube</a></div>`
@@ -1832,4 +1842,46 @@ html.light .flake{background:#345;box-shadow:none}
 .sp.feat.bolly .shead h2{font:400 clamp(27px,7.6vw,46px)/1.25 "Rozha One",Georgia,serif!important;text-transform:none;letter-spacing:.01em;color:transparent!important;background:linear-gradient(180deg,#fff6c9 15%,#ffc93c 55%,#ff8a1f 90%);-webkit-background-clip:text;background-clip:text;text-shadow:none!important;filter:drop-shadow(0 3px 0 #4a0526)}
 .sp.feat.bolly .shead+p{color:#ffd9a0}
 </style>
+<style>
+/* profile: streaming-app look */
+.me{max-width:760px;margin:auto;padding-bottom:40px!important}
+.me-top{position:relative;isolation:isolate;flex-direction:column;gap:12px;margin:0!important;padding:34px 4% 22px;text-align:center}
+.me-top::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--cover,none) center 20%/cover,radial-gradient(circle at 50% 0,var(--acc),transparent 70%);opacity:.5}
+.me-top::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000,var(--bg))}
+.me-av{position:relative;width:116px;height:116px;border:0;box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--acc),0 14px 34px -8px var(--acc)}
+.me-av>span{position:absolute;right:-2px;bottom:2px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;color:#000;font-size:16px;border:3px solid var(--bg)}
+.me input#meName{max-width:260px;text-align:center;border-bottom:1px solid transparent;font-size:24px}
+.me input#meName:focus{border-bottom-color:var(--acc);outline:0}
+.me .vip{padding:16px 8px;color:#fff;background:#ffffff0d;border:1px solid #ffffff1f;border-radius:18px;box-shadow:none}
+.me .vip b{display:block;text-align:center;font-size:13px;color:#f6d77a}
+.me .vip div{gap:0;margin-top:12px}.me .vip span{flex:1;text-align:center;color:#9aa0b0;border-left:1px solid #ffffff1a}.me .vip span:first-child{border:0}
+.me .vip strong{font-size:24px;color:#fff}
+.me .mode{gap:4px;padding:4px;border-radius:99px;background:#ffffff0d}.me .mode button{border:0;background:none;border-radius:99px}.me .mode button.on{background:var(--acc)}
+.me .me-box{padding:18px 16px;border-radius:18px;background:#ffffff0a;border:1px solid #ffffff14}
+.me h3,.me .shead h2{display:flex;align-items:center;gap:11px;font:800 17px/1.25 "Inter",var(--font)!important;margin:0 0 14px}
+.me .shead h2{margin:0}
+.me h3::before{content:"";flex:none;width:8px;height:8px;margin-left:3px;border-radius:50%;background:#ff7a1a;box-shadow:0 0 0 3px #ff7a1a33,0 0 10px 1px #ff7a1a99}
+.me-chips button{padding:10px 16px}
+.me .me-th{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,46px);grid-template-columns:none;grid-auto-columns:46px;gap:12px;overflow-x:auto;padding:4px;scrollbar-width:none}
+.me .me-th button{width:46px;height:46px;border-radius:50%;font-size:0}
+.me .me-th button.on{border:3px solid #fff;box-shadow:0 0 14px #fff8}
+.me-now{margin:12px 0 0;color:#9aa0b0;font:500 12px var(--font)}
+</style>
+<script>
+(() => {
+  const basic = profile;
+  profile = function () {
+    basic();
+    const me = $(".me"), av = $(".me-av");
+    av.insertAdjacentHTML("beforeend", '<span aria-hidden="true">✎</span>');
+    av.setAttribute("aria-label", "Change profile photo");
+    const last = [...read("recent"), ...read("list")].find(m => m.backdrop_path || m.poster_path);
+    if (last) $(".me-top").style.setProperty("--cover", `url(${tm(last.backdrop_path || last.poster_path, "w780")})`);
+    const themes = $(".me-th"), current = localStorage.getItem("theme") || "Ember Dark";
+    themes.querySelectorAll("button").forEach(b => { b.setAttribute("aria-label", b.dataset.themeId); b.classList.toggle("on", b.dataset.themeId === current); });
+    themes.insertAdjacentHTML("afterend", `<p class="me-now">Selected: ${esc(current)}. Swipe for more colours.</p>`);
+  };
+  if (location.hash === "#list") route();
+})();
+</script>
 </body></html>
