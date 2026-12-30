@@ -1073,7 +1073,10 @@ function endless(run) {
     const batch = [0,1,2].map(() => { const i = next++; return {k:keys[i % keys.length], round:Math.floor(i / keys.length)}; });
     const data = await Promise.all(batch.map(({k,round}) => get(SECTIONS[k][1], {...SECTIONS[k][2], page:round % 20 + 1}).catch(() => ({results:[]}))));
     if (run !== page) return;
-    end.insertAdjacentHTML("beforebegin", batch.map(({k,round},i) => row(SECTIONS[k][0], unseen(data[i].results), false, k).replace(`id="s-${k}"`, `id="s-${k}-${round}"`)).join(""));
+    const lists = [];
+    for (let i = 0; i < batch.length; i++) lists.push(await filled(data[i].results, batch[i].k));
+    if (run !== page) return;
+    end.insertAdjacentHTML("beforebegin", batch.map(({k,round},i) => row(SECTIONS[k][0], lists[i], false, k).replace(`id="s-${k}"`, `id="s-${k}-${round}"`)).join(""));
     end.innerHTML = ""; busy = false; weave();
     watcher.unobserve(end);
     watcher.observe(end);
@@ -1094,6 +1097,18 @@ function replaceSection(id, markup, run) {
 }
 const shown = new Set();
 const unseen = list => list.filter(m => { const key = href(m); if (shown.has(key)) return false; shown.add(key); return true; });
+/* keep rows full: skip titles already shown, then read further pages */
+async function filled(first, id, map = x => x) {
+  const out = unseen(first).slice(0, 24);
+  const [, path, params] = SECTIONS[id] || [];
+  for (let p = 2; path && out.length < 14 && p <= 5; p++) {
+    const more = await get(path, {...params, page:p}).catch(() => null);
+    if (!more?.results?.length) break;
+    out.push(...unseen(more.results.map(map)));
+  }
+  for (const m of first) { if (out.length >= 14) break; if (!out.some(x => href(x) === href(m))) out.push(m); }
+  return out.slice(0, 24);
+}
 async function home(run) {
   shown.clear();
   const specs = [
@@ -1128,7 +1143,9 @@ async function home(run) {
       }
       if (run !== page) return;
       const ranked = id === "top";
-      replaceSection(id, row(title, ranked ? items.slice(0, 10).filter(m => shown.add(href(m))) : unseen(items).slice(0, 24), ranked, id), run);
+      const list = ranked ? items.slice(0, 10).filter(m => shown.add(href(m))) : await filled(items, id, id === "series" || id === "indianseries" ? x => ({...x,_kind:"tv",title:x.name,release_date:x.first_air_date}) : x => x);
+      if (run !== page) return;
+      replaceSection(id, row(title, list, ranked, id), run);
     } catch (e) {
       if (run !== page) return;
       replaceSection(id, `<section id="s-${id}" class="sec md-loaded"><div class="shead"><h2>${esc(title)}</h2></div><p style="padding:0 4%;color:#9299a8;font-size:13px">This section could not load. Try again in a moment.</p></section>`, run);
