@@ -183,6 +183,7 @@ const state = {
 
 /* 5 streams — Hindi first in array (default for everything except Indian web series) */
 /* 5 streams — Hindi first in array (default for everything except Indian web series) */
+/* 6 streams — Hindi first in array (default for everything except Indian web series) */
 const STREAMS = [
   {
     n: 1, name: "Hindi", sandbox: true,
@@ -192,7 +193,7 @@ const STREAMS = [
         : `https://rozgarlelo.modiplay.xyz/embed/tmdb/movie?id=${id}`
   },
   {
-    n: 2, name: "Binge", sandbox: true,
+    n: 2, name: "Best Server", sandbox: true,
     url: ({ type, id, season, episode }) =>
       type === "tv"
         ? `https://bingeapi.st/embed/tv/${id}/${season}/${episode}`
@@ -201,17 +202,24 @@ const STREAMS = [
   {
     n: 3, name: "Stream 3", sandbox: true,
     url: ({ type, id, season, episode }) =>
+      type === "tv"
+        ? `https://nxsha.space/embed/tv/${id}?color=netflix`
+        : `https://nxsha.space/embed/movie/${id}?color=netflix`
+  },
+  {
+    n: 4, name: "Stream 4", sandbox: true,
+    url: ({ type, id, season, episode }) =>
       `https://web.screenscape.fun/embed?tmdb=${id}&type=${type === "tv" ? "tv" : "movie"}&s=${season}&e=${episode}&autoplay=true`
   },
   {
-    n: 4, name: "Stream 4", sandbox: false,
+    n: 5, name: "Stream 5", sandbox: false,
     url: ({ type, id, season, episode }) =>
       type === "tv"
         ? `https://embed.vidrift.net/embed/tv/${id}/${season}/${episode}`
         : `https://embed.vidrift.net/embed/movie/${id}`
   },
   {
-    n: 5, name: "Stream 5", sandbox: false,
+    n: 6, name: "Stream 6", sandbox: false,
     url: ({ type, id, season, episode }) =>
       type === "tv"
         ? `https://vidstuck.cc/embed/tv/${id}/${season}/${episode}?color=e50914&autoplay=false&back=false&progress=28`
