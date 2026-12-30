@@ -1,5 +1,15 @@
 <!doctype html>
-<html lang="en-IN"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en-IN"><head><meta charset="utf-8">
+<script>
+/* when browser storage is full, drop cached TMDB replies and save again */
+(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) {
+  try { set.call(this, k, v); } catch (e) {
+    if (String(k).startsWith("md_api")) throw e;
+    Object.keys(this).filter(x => x.startsWith("md_api")).forEach(x => this.removeItem(x));
+    set.call(this, k, v);
+  } }; })();
+</script>
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Match Dekho | Home</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -1479,4 +1489,121 @@ document.addEventListener("click", e => {
   else document.getElementById(document.getElementById("eps") ? "eps" : "trailer")?.scrollIntoView({behavior:"smooth"});
 });
 route();
-</script></body></html>
+</script><style>
+.me{padding-top:10px!important}@media(min-width:768px){.me{padding-top:88px!important}}
+.me .sec{margin-top:0!important;margin-bottom:22px!important}
+.me-file{position:absolute;width:1px;height:1px;opacity:0}
+.vip{margin:0 4% 22px;padding:18px;border-radius:20px;color:#2b1c00;background:linear-gradient(120deg,#8a6416,#f6d77a 35%,#fff3c4 50%,#d7a93a 70%,#8a6416);box-shadow:0 18px 40px -20px #f6d77a}
+html.light .vip,html.light .me-av[style*="url"],html.light .me-av-tab{filter:invert(1) hue-rotate(180deg)}
+.vip b{font:800 20px var(--font)}.vip div{display:flex;gap:22px;margin-top:12px;font:600 12px var(--font)}.vip div strong{display:block;font-size:20px}
+.mode{display:flex;gap:8px;margin:0 4% 22px}.mode button{flex:1;padding:12px;border-radius:14px;border:1px solid #ffffff30;background:#ffffff0d;color:#fff;font:700 13px var(--font);cursor:pointer}.mode button.on{background:var(--acc);border-color:var(--acc)}
+.flake{position:fixed;top:-12px;z-index:90;pointer-events:none;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:fall linear infinite}
+html.light .flake{background:#345;box-shadow:none}
+@keyframes fall{to{transform:translate3d(30px,105vh,0)}}
+@media(prefers-reduced-motion:reduce){.flake{display:none}}
+#sg{max-width:720px;margin:8px auto 0}
+#sg button{display:flex;align-items:center;gap:14px;width:100%;padding:11px 6px;border:0;background:none;color:#fff;font:600 14px var(--font);text-align:left;cursor:pointer}
+#sg button span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#sg mark{background:none;color:#9aa0b0;font-weight:400}
+#sg i{font-style:normal;color:#9aa0b0;width:18px}#sg em{font-style:normal;color:#9aa0b0;padding:0 8px}
+</style>
+<script>
+(() => {
+  const get_ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+
+  /* snowfall */
+  const snow = () => {
+    document.querySelectorAll(".flake").forEach(f => f.remove());
+    if (!get_("snow", 0)) return;
+    for (let i = 0; i < 45; i++) {
+      const f = document.createElement("i"), size = 2 + Math.random() * 5;
+      f.className = "flake";
+      f.style.cssText = `left:${Math.random()*100}%;width:${size}px;height:${size}px;opacity:${.3+Math.random()*.6};animation-duration:${7+Math.random()*10}s;animation-delay:-${Math.random()*15}s`;
+      document.body.append(f);
+    }
+  };
+  snow();
+
+  /* profile: membership card, light and dark switch, reliable photo upload */
+  const base = profile;
+  profile = function () {
+    base();
+    const top = $(".me-top"), now = localStorage.getItem("theme") || "Ember Dark";
+    const [colour, mode] = now.split(" "), light = mode === "Snow";
+    top.insertAdjacentHTML("afterend", `<div class="vip"><b>★ Premium member</b><div><span><strong>${read("list").length}</strong>In my list</span><span><strong>${read("recent").length}</strong>Watched</span><span><strong>${THEMES.length}</strong>Themes</span></div></div>
+    <div class="mode"><button data-mode="Dark" class="${light ? "" : "on"}">Dark</button><button data-mode="Snow" class="${light ? "on" : ""}">Light</button><button data-mode="fall" class="${get_("snow", 0) ? "on" : ""}">Snowfall</button></div>`);
+    document.querySelectorAll("[data-mode]").forEach(b => b.onclick = e => {
+      e.stopPropagation();
+      if (b.dataset.mode === "fall") { write("snow", get_("snow", 0) ? 0 : 1); snow(); }
+      else { localStorage.setItem("theme", colour + " " + b.dataset.mode); applyTheme(); }
+      profile();
+    });
+    const input = $("#meFile");
+    input.removeAttribute("hidden"); input.className = "me-file";
+    input.onchange = () => {
+      const file = input.files[0]; if (!file) return;
+      const bad = () => alert("That photo could not be opened. Try a JPG or PNG.");
+      const reader = new FileReader();
+      reader.onerror = bad;
+      reader.onload = () => {
+        const im = new Image();
+        im.onerror = bad;
+        im.onload = () => {
+          const c = document.createElement("canvas"), n = Math.min(im.width, im.height);
+          c.width = c.height = 192;
+          c.getContext("2d").drawImage(im, (im.width-n)/2, (im.height-n)/2, n, n, 0, 0, 192, 192);
+          try { localStorage.setItem("avatar", JSON.stringify(c.toDataURL("image/jpeg", .82))); } catch { return alert("Browser storage is blocked, so the photo cannot be saved."); }
+          profile(); tabAvatar();
+        };
+        im.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+  };
+  if (location.hash === "#list") route();
+
+  /* search suggestions, recent searches and spelling help */
+  const fq = $("#fq");
+  $(".fhead").insertAdjacentHTML("afterend", `<div id="sg"></div>`);
+  const sg = $("#sg");
+  const history_ = () => get_("searches", []);
+  const remember = t => t && write("searches", [t, ...history_().filter(x => x.toLowerCase() !== t.toLowerCase())].slice(0, 8));
+  const distance = (a, b) => { let row = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j-1] + 1, row[j] + 1, row[j-1] + (a[i-1] !== b[j-1])); row = next; } return row[b.length]; };
+  const line = (text, icon, typed, removable) => {
+    const at = typed && text.toLowerCase().startsWith(typed.toLowerCase()) ? typed.length : 0;
+    return `<button data-q="${esc(text)}"><i>${icon}</i><span>${at ? `<mark>${esc(text.slice(0, at))}</mark>` : ""}${esc(text.slice(at))}</span>${removable ? `<i data-del="${esc(text)}" aria-label="Remove">✕</i>` : ""}</button>`;
+  };
+  const recent = () => { sg.innerHTML = history_().map(t => line(t, "↺", "", true)).join(""); };
+  const names = async q => (await get("/search/multi", {query:q})).results.map(x => x.title || x.name).filter(Boolean);
+  let wait, turn = 0;
+  async function hints(text) {
+    const mine = ++turn;
+    if (!text) return recent();
+    let list = await names(text).catch(() => []), note = "";
+    if (!list.length && text.length > 3) {
+      /* a typo usually sits late in the word, so search shorter starts and keep the closest names */
+      for (const cut of [text.slice(0, -1), text.slice(0, -2), text.slice(0, Math.ceil(text.length / 2)), text.split(" ")[0]]) {
+        list = await names(cut).catch(() => []);
+        if (list.length) break;
+      }
+      const q = text.toLowerCase(), score = n => distance(q, n.toLowerCase().slice(0, q.length));
+      list = list.sort((a, b) => score(a) - score(b)).filter(n => score(n) <= Math.ceil(q.length / 3));
+      if (list.length) note = "<em>Did you mean</em>";
+    }
+    if (mine !== turn) return;
+    sg.innerHTML = note + [...new Set(list)].slice(0, 8).map(t => line(t, "⌕", text)).join("");
+  }
+  const submit = text => { turn++; clearTimeout(wait); clearTimeout(typing); fq.value = text; remember(text); sg.innerHTML = ""; fq.blur(); suggest(text); };
+  fq.oninput = () => { clearTimeout(wait); clearTimeout(typing); wait = setTimeout(() => hints(fq.value.trim()), 250); };
+  fq.onfocus = () => hints(fq.value.trim());
+  fq.onkeydown = e => { if (e.key === "Enter" && fq.value.trim()) submit(fq.value.trim()); };
+  sg.onclick = e => {
+    const del = e.target.closest("[data-del]");
+    if (del) { write("searches", history_().filter(x => x !== del.dataset.del)); return recent(); }
+    const b = e.target.closest("[data-q]");
+    if (b) submit(b.dataset.q);
+  };
+  $("#fres").addEventListener("click", e => { if (e.target.closest("a")) remember(fq.value.trim()); }, true);
+  document.querySelectorAll(".q").forEach(q => q.onfocus = () => { drawer(false); q.blur(); find(); });
+})();
+</script>
+</body></html>
