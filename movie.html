@@ -1113,8 +1113,6 @@ function moreRows(run, m) {
     return [`${label} ${g ? g.name : "titles"}${page > 1 ? ", part " + page : ""}`, () => find({...(g && {with_genres:g.id}), ...sort}, page), k % 3 === 2 ? "wide" : ""];
   };
   const end = document.createElement("div"); end.style.height = "1px"; $("#app").append(end);
-  const clips = (m.videos?.results || []).filter(v => v.site === "YouTube").slice(0, 8);
-  if (clips.length && m.backdrop_path) end.insertAdjacentHTML("beforebegin", motionRow(`Moments from ${m.title}`, clips.map(v => ({key:v.key, name:v.name, sub:v.type, href:"#trailer", pic:tm(m.backdrop_path, "w780")}))));
   watcher?.disconnect();
   watcher = new IntersectionObserver(async ([entry]) => {
     if (!entry.isIntersecting || busy || run !== page) return;
@@ -1698,66 +1696,13 @@ html.light .flake{background:#345;box-shadow:none}
 })();
 </script>
 <style>
-.mo{margin:32px 0 0}.mo-row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 4%;padding:0 4%;scrollbar-width:none}
-.mo .pc{flex:0 0 min(84vw,430px);scroll-snap-align:start}.mo .pc .art{aspect-ratio:16/9;box-shadow:0 0 0 1px var(--acc),0 18px 40px -22px var(--acc)}
-.mo .art img{animation:drift 8s ease-in-out infinite alternate}
-.mo iframe{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);border:0;border-radius:10px;pointer-events:none;opacity:0;transition:opacity .5s}.mo iframe.on{opacity:1}
-@keyframes drift{to{transform:scale(1.14) translate(-3%,-2%)}}
 .track>.pw,.sp-row>.pc{animation:rise .5s cubic-bezier(.22,1,.36,1) both;animation-timeline:view(inline);animation-range:entry 0% entry 60%}
 @supports (animation-timeline:view()){@keyframes rise{from{opacity:.25;transform:scale(.86) rotate(2deg)}to{opacity:1;transform:none}}}
 .pc:active{transform:scale(.96);transition:transform .15s}
-@media(prefers-reduced-motion:reduce){.mo .art img,.track>.pw,.sp-row>.pc{animation:none}}
+@media(prefers-reduced-motion:reduce){.track>.pw,.sp-row>.pc{animation:none}}
 </style>
 <script>
 (() => {
-  /* ---------- moving cards: muted trailer clips play inside the card in view ---------- */
-  const still = matchMedia("(prefers-reduced-motion:reduce)").matches || navigator.connection?.saveData;
-  let current;
-  const stop = () => { current?.querySelector("iframe")?.remove(); current = null; };
-  const shown = new Map();
-  const start = card => {
-    if (card === current || still || location.protocol === "file:") return;
-    stop(); current = card;
-    if (!card) return;
-    const key = encodeURIComponent(card.dataset.clip);
-    card.querySelector(".art").insertAdjacentHTML("beforeend", `<iframe src="https://www.youtube.com/embed/${key}?enablejsapi=1&autoplay=1&mute=1&controls=0&playsinline=1&rel=0&loop=1&playlist=${key}&origin=${encodeURIComponent(location.origin)}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1" title="Clip"></iframe>`);
-    const f = card.querySelector("iframe");
-    f.onload = () => f.contentWindow.postMessage(JSON.stringify({event:"listening"}), "https://www.youtube.com");
-  };
-  addEventListener("message", e => {
-    if (e.origin !== "https://www.youtube.com" || !current) return;
-    const f = current.querySelector("iframe");
-    try { if (f && e.source === f.contentWindow && JSON.parse(e.data).info?.playerState === 1) f.classList.add("on"); } catch {}
-  });
-  const eye = new IntersectionObserver(list => {
-    list.forEach(x => shown.set(x.target, x.intersectionRatio));
-    const best = [...shown].filter(([c, r]) => c.isConnected && r > .75).sort((a,b) => b[1] - a[1])[0];
-    if (!current || (shown.get(current) || 0) <= .75 || !current.isConnected) start(best?.[0] || null);
-  }, {threshold:[0,.75,1]});
-  window.motionRow = (title, cards) => `<section class="mo">${head(esc(title))}<div class="mo-row">${cards.map(c => `<a class="pc" href="${c.href}"${c.id ? ` data-id="${Number(c.id)}"` : ""} data-clip="${esc(c.key)}"><span class="art"><img loading="lazy" src="${c.pic}" alt=""></span><b>${esc(c.name)}</b><small>${esc(c.sub || "")}</small></a>`).join("")}</div></section>`;
-  new MutationObserver(() => document.querySelectorAll("[data-clip]:not([data-eye])").forEach(c => { c.dataset.eye = 1; eye.observe(c); })).observe(document.body, {childList:true, subtree:true});
-  addEventListener("hashchange", stop);
-
-  /* trending films as a moving section, near the top of the home page */
-  const moving = async () => {
-    const films = (await get("/trending/movie/week")).results.filter(m => m.backdrop_path).slice(0, 10);
-    const cards = await Promise.all(films.map(async m => {
-      const v = (await get(`/movie/${m.id}/videos`).catch(() => ({results:[]}))).results.find(v => v.site === "YouTube" && /Trailer|Teaser|Clip/.test(v.type));
-      if (!v) return null;
-      seen[m.id] = m;
-      return {id:m.id, key:v.key, name:m.title, sub:"In motion", href:"movie.html?id=" + Number(m.id), pic:tm(m.backdrop_path, "w780")};
-    }));
-    return cards.filter(Boolean);
-  };
-  const addMoving = async () => {
-    if (location.pathname.toLowerCase().endsWith("movie.html") || (location.hash && location.hash !== "#top")) return;
-    const run = page, cards = await moving().catch(() => []);
-    const top = document.getElementById("s-top");
-    if (run === page && cards.length && top && !$("#app .mo")) top.insertAdjacentHTML("afterend", motionRow("Posters that move", cards));
-  };
-  new MutationObserver(() => { const top = document.getElementById("s-top"); if (top && !top.dataset.moved) { top.dataset.moved = 1; addMoving(); } }).observe($("#app"), {childList:true});
-  const first = document.getElementById("s-top"); if (first) { first.dataset.moved = 1; addMoving(); }
-
   /* ---------- search that fixes spelling and learns from the user ---------- */
   const get_ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const clean = s => s.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, "");
