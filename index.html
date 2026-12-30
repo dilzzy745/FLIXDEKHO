@@ -715,7 +715,7 @@ applyTheme();
   <button class="profile" aria-label="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2"/><path d="M5.8 18.5c1.6-2.6 3.6-3.8 6.2-3.8s4.6 1.2 6.2 3.8"/></svg></button>
 </header>
 <div class="scrim"></div><aside class="drawer" id="drawer"><div class="dr-head"><a class="dr-logo" href="index.html"><img src="https://imgh.in/host/bfpz0q" alt="MatchDekho"></a></div><div class="dr-search"><input class="q" type="search" placeholder="Search movies" aria-label="Search movies"></div><div class="dr-scroll"><a class="dr-item" style="--i:0" href="index.html">Home</a><a class="dr-item" style="--i:1" href="#now">In Cinemas</a><a class="dr-item" style="--i:2" href="#hindi">Hindi</a><a class="dr-item" style="--i:3" href="#action">Action</a><a class="dr-item" style="--i:4" href="#comedy">Comedy</a><a class="dr-item" style="--i:5" href="#list">Profile</a></div></aside>
-<div class="tabs"><button data-tab="home" onclick="closeFind();location.href='index.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Home</span></button><button data-tab="search" onclick="find()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zm5 12l5 5"/></svg><span>Search</span></button><button data-tab="top" onclick="closeFind();location.hash='top'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM7 6H4a4 4 0 004 5m9-5h3a4 4 0 01-4 5"/></svg><span>Top 10</span></button><button data-tab="list" onclick="closeFind();location.hash='list'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Profile</span></button></div><div id="find" hidden><div class="fhead"><input id="fq" type="search" placeholder="Search movies" aria-label="Search movies" autocomplete="off"><button onclick="closeFind()">Close</button></div><p id="fmsg" role="status"></p><div id="fres"></div></div><div id="player" hidden role="dialog" aria-label="Trailer player"><div class="ptop"><button onclick="closePlayer()" aria-label="Close player">✕</button><b id="pname"></b></div><div id="pbox"></div><div class="pbar"><div class="pline"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek"><span id="time">0:00</span></div><div class="pbtns"><button onclick="skip(-10)">−10s</button><button id="pp" class="main" onclick="cmd(playing ? 'pauseVideo' : 'playVideo')">Play</button><button onclick="skip(10)">+10s</button><button id="mu" onclick="const m=this.textContent==='Mute';cmd(m?'mute':'unMute');this.textContent=m?'Unmute':'Mute'">Mute</button><button onclick="full()">Full screen</button></div></div></div><div id="peek" hidden></div><main id="app"></main>
+<div class="tabs"><button data-tab="home" onclick="closeFind();location.href='index.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Home</span></button><button data-tab="search" onclick="find()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zm5 12l5 5"/></svg><span>Search</span></button><button data-tab="top" onclick="closeFind();location.hash='top'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM7 6H4a4 4 0 004 5m9-5h3a4 4 0 01-4 5"/></svg><span>Top 10</span></button><button data-tab="list" onclick="closeFind();location.hash='list'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Profile</span></button></div><div id="find" hidden><div class="fhead"><input id="fq" type="search" placeholder="Search movies" aria-label="Search movies" autocomplete="off"><button onclick="closeFind()">Close</button></div><p id="fmsg" role="status"></p><div id="fres"></div></div><div id="player" hidden role="dialog" aria-label="Trailer player"><div class="ptop"><button onclick="closePlayer()" aria-label="Close player">✕</button><b id="pname"></b></div><div id="pbox"></div><div class="pbar"><div class="pline"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek"><span id="time">0:00</span></div><div class="pbtns"><button onclick="skip(-10)">−10s</button><button id="pp" class="main" onclick="cmd(playing ? 'pauseVideo' : 'playVideo')">Play</button><button onclick="skip(10)">+10s</button><button id="mu" onclick="const m=this.textContent==='Mute';cmd(m?'mute':'unMute');this.textContent=m?'Unmute':'Mute'">Mute</button><button onclick="full()">Full screen</button></div></div></div><div id="peek" hidden></div><main id="app"></main>
 <footer>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming data by JustWatch.</footer>
 <script>
 // TMDB API requests go through the Cloudflare Worker. Keep the TMDB key in the Worker only.
@@ -969,7 +969,7 @@ const banner4 = (title, ids, faces) => async () => {
   const sets = await Promise.all(ids.map(id => get("/collection/" + id)));
   const films = sets.flatMap(c => c.parts).filter(m => m.backdrop_path && m.release_date && new Date(m.release_date) <= new Date()).sort((a,b) => a.release_date.localeCompare(b.release_date));
   const who = await Promise.all(faces.map(n => get("/search/person", {query:n}).then(d => d.results[0]).catch(() => null)));
-  const top = `<a class="sp-ban" href="movie.html?id=${Number(films[0].id)}"><strong>${esc(title)}<small>${films.length}-movie collection</small></strong><u>${who.map(x => `<i>${x?.profile_path ? `<img src="${tm(x.profile_path,"w342")}" alt="${esc(x.name)}">` : ""}</i>`).join("")}</u><em>Watch now</em></a>`;
+  const top = `<a class="sp-ban" href="movie.html?id=${Number(films[0].id)}"><strong>${esc(title)}<small>${films.length}-movie collection</small></strong><u>${(faces.length ? who.map(x => x?.profile_path) : films.slice(-3).map(f => f.poster_path)).map(pic => `<i>${pic ? `<img src="${tm(pic,"w342")}" alt="">` : ""}</i>`).join("")}</u><em>Watch now</em></a>`;
   return {title, top, cards:films.map(filmCard)};
 };
 const actors = (title, names) => async () => {
@@ -990,7 +990,7 @@ const SPOTS = [
   banner4("Spider-Man", [556, 125574, 531241], ["Tobey Maguire","Tom Holland","Andrew Garfield"]),
   newEpisodes,
   world("Blockbusters from Indian cinema", "movie", {with_origin_country:"IN", sort_by:"revenue.desc"}),
-  tvRow("Top 10 Indian binge picks", "rank", ["Panchayat","Mirzapur","Scam 1992","The Family Man","Kota Factory","Asur","Delhi Crime","Gullak","Special Ops","Rocket Boys"]),
+  tvRow("Top 10 Indian binge picks", "rank", ["Asur","Delhi Crime","Special Ops","Rocket Boys","Jamtara","Criminal Justice","Aarya","Breathe","Maharani","Yeh Meri Family"]),
   world("Telugu and Tamil spotlight", "movie", {with_original_language:"te|ta"}),
   actors("Browse by actors", ["Shah Rukh Khan","Allu Arjun","Prabhas","Vijay","Mammootty","Deepika Padukone","Tom Cruise","Tom Hanks"]),
   studios,
@@ -1003,12 +1003,33 @@ const SPOTS = [
   filmHub(119, "Journey to Middle-earth", "The Lord of the Rings"),
   world("Spanish-language hits", "movie", {with_original_language:"es"})
 ];
+/* new content every time: a premium style can return, its titles do not */
+const usedCards = new Set();
+const FRANCHISES = ["John Wick","Fast and Furious","Mission: Impossible","Baahubali","The Dark Knight","Jurassic Park","Pirates of the Caribbean","X-Men","K.G.F","Transformers","Despicable Me","Toy Story","The Matrix","The Conjuring","Dhoom","The Hunger Games","James Bond","Drishyam","Kung Fu Panda","Star Wars"];
+const MIX = [["Thrillers from Korea","movie","ko",53],["Malayalam gems","movie","ml",18],["Hindi comedy night","movie","hi",35],["Japanese animation films","movie","ja",16],["Spanish series","tv","es",18],["Tamil action","movie","ta",28],["French favourites","movie","fr",35],["Indian crime series","tv","hi",80],["Turkish dramas","tv","tr",18],["Telugu blockbusters","movie","te",28]];
+const searchBanner = name => async () => {
+  const hit = (await get("/search/collection", {query:name})).results[0];
+  return banner4(name, [hit.id], [])();
+};
+function spotAt(n) {
+  if (n < SPOTS.length) return SPOTS[n];
+  const k = n - SPOTS.length, turn = Math.floor(k / 3);
+  if (k % 3 === 0 && turn < FRANCHISES.length) return searchBanner(FRANCHISES[turn]);
+  if (k % 3 === 1) return async () => {
+    const people = (await get("/person/popular", {page:turn + 2})).results.filter(x => x.profile_path);
+    return {kind:"actors", title:"More stars to explore", cards:people.map(x => { SECTIONS["ac" + x.id] = [x.name, "/discover/movie", {with_cast:x.id, sort_by:"popularity.desc"}]; return pxCard("#view/ac" + Number(x.id), x.profile_path, x.name); })};
+  };
+  const [title, type, lang, genre] = MIX[k % MIX.length];
+  return world(title, type, {with_original_language:lang, with_genres:genre, page:Math.floor(k / MIX.length) + 1});
+}
 const spotWatcher = new IntersectionObserver(es => es.forEach(async ({isIntersecting, target}) => {
   if (!isIntersecting) return;
   spotWatcher.unobserve(target);
   try {
-    const d = await SPOTS[target.dataset.spot % SPOTS.length]();
+    const d = await spotAt(Number(target.dataset.spot))();
     if (!target.isConnected) return;
+    d.cards = d.cards.filter(c => { const link = c.match(/href="([^"]+)"/)?.[1]; if (!link || usedCards.has(link)) return false; usedCards.add(link); return true; });
+    if (!d.cards.length && !d.top) return target.remove();
     target.className = "sec sp " + (d.kind || ""); target.removeAttribute("aria-busy");
     target.innerHTML = `${d.bg ? `<picture class="sp-bg">${d.tall ? `<source media="(max-width:700px)" srcset="${tm(d.tall,"w780")}">` : ""}<img src="${tm(d.bg,"w1280")}" alt=""></picture>` : ""}${d.top ? "" : head(esc(d.title))}${d.sub ? `<p>${esc(d.sub)}</p>` : ""}${d.top || ""}<div class="sp-wrap"><button class="sp-go l" aria-label="Scroll left">‹</button><div class="sp-row">${d.cards.join("")}</div><button class="sp-go r" aria-label="Scroll right">›</button></div>`;
     target.querySelectorAll(".sp-go").forEach(b => b.onclick = () => { const r = target.querySelector(".sp-row"); r.scrollBy({left:(b.classList.contains("l") ? -.85 : .85) * r.clientWidth, behavior:"smooth"}); });
@@ -1016,6 +1037,7 @@ const spotWatcher = new IntersectionObserver(es => es.forEach(async ({isIntersec
 }), {rootMargin:"500px"});
 const spotSkeleton = `<div class="md-skel-head md-skel-line"></div><div class="sp-row sp-sk">${'<div class="spc"><i class="md-skel-poster"></i><i class="md-skel-line"></i><i class="md-skel-line short"></i></div>'.repeat(5)}</div>`;
 function weave() {
+  if (!$("#app").querySelector("[data-spot]")) usedCards.clear();
   let count = 0, n = 0;
   [...$("#app").querySelectorAll("section.sec")].forEach(el => {
     if (el.dataset.spot !== undefined) { count = 0; n = Number(el.dataset.spot) + 1; return; }
@@ -1041,7 +1063,7 @@ function endless(run) {
     const batch = [0,1,2].map(() => { const i = next++; return {k:keys[i % keys.length], round:Math.floor(i / keys.length)}; });
     const data = await Promise.all(batch.map(({k,round}) => get(SECTIONS[k][1], {...SECTIONS[k][2], page:round % 20 + 1}).catch(() => ({results:[]}))));
     if (run !== page) return;
-    end.insertAdjacentHTML("beforebegin", batch.map(({k,round},i) => row(SECTIONS[k][0], data[i].results, false, k).replace(`id="s-${k}"`, `id="s-${k}-${round}"`)).join(""));
+    end.insertAdjacentHTML("beforebegin", batch.map(({k,round},i) => row(SECTIONS[k][0], unseen(data[i].results), false, k).replace(`id="s-${k}"`, `id="s-${k}-${round}"`)).join(""));
     end.innerHTML = ""; busy = false; weave();
     watcher.unobserve(end);
     watcher.observe(end);
@@ -1060,7 +1082,10 @@ function replaceSection(id, markup, run) {
     old.outerHTML = markup ? markup.replace('class="sec', 'class="md-loaded sec') : "";
   }, 220);
 }
+const shown = new Set();
+const unseen = list => list.filter(m => { const key = href(m); if (shown.has(key)) return false; shown.add(key); return true; });
 async function home(run) {
+  shown.clear();
   const specs = [
     ["top","Top 10 this week",()=>get("/trending/all/week")],
     ["now","In cinemas now",()=>get("/movie/now_playing",{region:REGION})],
@@ -1093,7 +1118,7 @@ async function home(run) {
       }
       if (run !== page) return;
       const ranked = id === "top";
-      replaceSection(id, row(title, items.slice(0, ranked ? 10 : 24), ranked, id), run);
+      replaceSection(id, row(title, ranked ? items.slice(0, 10).filter(m => shown.add(href(m))) : unseen(items).slice(0, 24), ranked, id), run);
     } catch (e) {
       if (run !== page) return;
       replaceSection(id, `<section id="s-${id}" class="sec md-loaded"><div class="shead"><h2>${esc(title)}</h2></div><p style="padding:0 4%;color:#9299a8;font-size:13px">This section could not load. Try again in a moment.</p></section>`, run);
