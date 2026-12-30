@@ -33,8 +33,6 @@ header.scrolled{background:#08090df5}
 
 /* ---------- layout ---------- */
 main{max-width:1200px;margin:auto;padding:0 0 60px;display:flex;flex-direction:column;gap:26px;width:100%}
-
-/* stage wrapper holds player + button just below right corner */
 .stage-wrap{position:relative;width:100%}
 .stage{width:100%;aspect-ratio:16/9;background:#000;position:relative;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);z-index:1}
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
@@ -269,14 +267,67 @@ function play() {
 
 /* ---------- FULLSCREEN + 90° ROTATE on iframe only ---------- */
 let fsOn = false;
+let fsTimer = null;
 
-function toggleFullscreen() {
-  fsOn = !fsOn;
-  document.body.classList.toggle("fs-active", fsOn);
-  updateFsButton(fsOn);
-  // lock scroll only while fullscreen
-  document.documentElement.style.overflow = fsOn ? "hidden" : "";
+/* Enter: request native fullscreen on the IFRAME, then apply 90° rotate CSS.
+   If native API is blocked (common inside sandboxed/iframe-hosted pages),
+   fall back to a fixed-position rotated overlay that still fills the screen. */
+function enterFs() {
+  const iframe = document.getElementById("matchPlayer");
+  if (!iframe) return;
+  fsOn = true;
+  document.body.classList.add("fs-active");
+  updateFsButton(true);
+
+  const applyRotate = () => {
+    // 90° rotation, filling the screen; swapped width/height so rotated content covers viewport
+    iframe.style.position = "fixed";
+    iframe.style.top = "50%";
+    iframe.style.left = "50%";
+    iframe.style.width = "100vh";
+    iframe.style.height = "100vw";
+    iframe.style.transform = "translate(-50%,-50%) rotate(90deg)";
+    iframe.style.transformOrigin = "center center";
+    iframe.style.zIndex = "9999";
+    iframe.style.background = "#000";
+    iframe.style.border = "0";
+  };
+
+  // Try native fullscreen on the iframe first
+  const req = iframe.requestFullscreen || iframe.webkitRequestFullscreen || iframe.msRequestFullscreen;
+  if (req) {
+    Promise.resolve(req.call(iframe)).then(applyRotate).catch(applyRotate);
+  } else {
+    applyRotate();
+  }
 }
+
+function exitFs() {
+  fsOn = false;
+  const iframe = document.getElementById("matchPlayer");
+  document.body.classList.remove("fs-active");
+  if (iframe) {
+    iframe.style.removeProperty("position");
+    iframe.style.removeProperty("top");
+    iframe.style.removeProperty("left");
+    iframe.style.removeProperty("width");
+    iframe.style.removeProperty("height");
+    iframe.style.removeProperty("transform");
+    iframe.style.removeProperty("transform-origin");
+    iframe.style.removeProperty("z-index");
+    iframe.style.removeProperty("background");
+    iframe.style.removeProperty("border");
+  }
+  const nativeEl = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+  if (nativeEl) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+  }
+  document.documentElement.style.overflow = "";
+  updateFsButton(false);
+}
+
+function toggleFs() { fsOn ? exitFs() : enterFs(); }
 
 function updateFsButton(on) {
   const btn = document.getElementById("fsBtn");
@@ -286,9 +337,15 @@ function updateFsButton(on) {
   btn.setAttribute("aria-label", on ? "Exit fullscreen" : "Fullscreen");
 }
 
-document.getElementById("fsBtn").addEventListener("click", toggleFullscreen);
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && fsOn) toggleFullscreen();
+document.getElementById("fsBtn").addEventListener("click", toggleFs);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && fsOn) exitFs(); });
+
+/* If the user leaves native fullscreen via the OS (Esc/swipe), clean up the rotation too */
+["fullscreenchange", "webkitfullscreenchange", "msfullscreenchange"].forEach(ev => {
+  document.addEventListener(ev, () => {
+    const active = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+    if (!active && fsOn) exitFs();
+  });
 });
 
 function renderServers() {
@@ -403,9 +460,7 @@ async function boot() {
   state.imdb = d.imdb_id || d.external_ids?.imdb_id || "";
   if (!state.imdb) { try { state.imdb = (await get(`/${state.type}/${state.id}/external_ids`)).imdb_id || ""; } catch {} }
 
-  // detect Indian content
   state.indian = detectIndian(d);
-  // For Indian web series, force Binge as default stream
   if (state.type === "tv" && state.indian) {
     state.stream = BINGE_ID;
     syncUrl();
