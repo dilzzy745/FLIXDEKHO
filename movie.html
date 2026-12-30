@@ -1084,16 +1084,58 @@ function weave() {
   });
 }
 
-function moreRows(run) {
-  if (load("plain", 0)) return;
+/* rows built from the title being viewed */
+function moreRows(run, m) {
+  const tv = m._kind === "tv", type = tv ? "tv" : "movie";
+  const done = new Set([type + m.id, ...(tv ? [] : (m.similar?.results || []).map(x => "movie" + x.id))]);
+  const asItem = x => tv ? tvItem(x) : {...x, _kind:"movie"};
+  const genres = (m.genres || []).map(g => g), lang = m.original_language;
+  const find = (params, page = 1) => get("/discover/" + type, {sort_by:"popularity.desc", page, ...params}).then(d => d.results);
+  const sources = [];
+  const col = m.belongs_to_collection;
+  if (col) sources.push([col.name, () => get("/collection/" + Number(col.id)).then(c => c.parts), "hub"]);
+  sources.push([`Because you chose ${m.title}`, () => get(`/${type}/${m.id}/recommendations`).then(d => d.results), "wide"]);
+  const credit = id => get(`/person/${id}/${type}_credits`).then(d => d.cast.slice().sort((a,b) => b.popularity - a.popularity));
+  const director = m.credits?.crew?.find(p => p.job === "Director") || m.created_by?.[0];
+  if (director) sources.push([`From ${director.name}`, () => get(`/person/${director.id}/${type}_credits`).then(d => d.crew.filter(x => /Director|Creator|Producer|Writer/.test(x.job)))]);
+  (m.credits?.cast || []).slice(0, 3).forEach((p, i) => sources.push([`More with ${p.name}`, () => credit(p.id), i === 1 ? "wide" : ""]));
+  if (genres.length) sources.push([`${genres.slice(0,2).map(g => g.name).join(" and ")} picks like this`, () => find({with_genres:genres.slice(0,2).map(g => g.id).join(","), with_original_language:lang}), "wide"]);
+  const studio = m.production_companies?.[0];
+  if (studio) sources.push([`From ${studio.name}`, () => find({with_companies:studio.id})]);
+  genres.forEach(g => sources.push([`${g.name} in the same language`, () => find({with_genres:g.id, with_original_language:lang}, 2)]));
+  let n = 0, busy = false, empty = 0;
+  const next = i => {
+    if (i < sources.length) return sources[i];
+    const k = i - sources.length, count = genres.length || 1, g = genres[k % count];
+    const styles = [["Top rated", {sort_by:"vote_average.desc", "vote_count.gte":300}], ["Recent", {sort_by:tv ? "first_air_date.desc" : "primary_release_date.desc", "vote_count.gte":30}], ["Most watched", {sort_by:"vote_count.desc"}], ["Trending", {sort_by:"popularity.desc"}]];
+    const turn = Math.floor(k / count), [label, sort] = styles[turn % styles.length], page = Math.floor(turn / styles.length) + 1;
+    return [`${label} ${g ? g.name : "titles"}${page > 1 ? ", part " + page : ""}`, () => find({...(g && {with_genres:g.id}), ...sort}, page), k % 3 === 2 ? "wide" : ""];
+  };
   const end = document.createElement("div"); end.style.height = "1px"; $("#app").append(end);
-  let n = 0;
-  usedCards.clear();
-  watcher = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting || run !== page) return;
-    end.insertAdjacentHTML("beforebegin", `<section class="sec sp md-loading" data-spot="${n++}" aria-busy="true">${spotSkeleton}</section>`);
-    spotWatcher.observe(end.previousElementSibling);
-    watcher.unobserve(end); setTimeout(() => run === page && watcher.observe(end), 400);
+  watcher?.disconnect();
+  watcher = new IntersectionObserver(async ([entry]) => {
+    if (!entry.isIntersecting || busy || run !== page) return;
+    busy = true;
+    end.innerHTML = skeleton();
+    const index = n++, [title, fetcher, style] = next(index);
+    const found = await fetcher().catch(() => []);
+    if (run !== page) return;
+    const items = found.filter(x => x.poster_path && !done.has(type + x.id) && done.add(type + x.id)).slice(0, 20).map(asItem);
+    end.innerHTML = "";
+    if (items.length >= 3 || (items.length && style === "hub")) {
+      empty = 0;
+      const wide = items.filter(x => x.backdrop_path);
+      let html = row(esc(title), items, false, "rel" + index);
+      if (style && wide.length >= (style === "hub" ? 1 : 3)) {
+        const cards = wide.map(x => tv ? pxCard("#tv/" + Number(x.id), x.backdrop_path, x.title, day(x.release_date), "", x) : filmCard(x));
+        const bg = style === "hub" ? `<picture class="sp-bg"><img src="${tm(wide[0].backdrop_path,"w1280")}" alt=""></picture>` : "";
+        html = `<section class="sec sp ${style}">${bg}${head(esc(title))}<div class="sp-row">${cards.join("")}</div></section>`;
+      }
+      end.insertAdjacentHTML("beforebegin", html);
+    } else empty++;
+    busy = false;
+    watcher.unobserve(end);
+    if (empty < 6) watcher.observe(end);
   }, {rootMargin:"500px"});
   watcher.observe(end);
 }
@@ -1235,7 +1277,7 @@ async function movie(id, run) {
   <h3>Reviews</h3><form onsubmit="post(event,${Number(m.id)})"><input name="n" required placeholder="Your name" aria-label="Your name"><select name="s" aria-label="Score">${[10,9,8,7,6,5,4,3,2,1].map(n => `<option value="${n}">${n}/10</option>`).join("")}</select><textarea name="t" required rows="3" placeholder="What did you think?" aria-label="Review"></textarea><button class="watch">Post review</button></form><div id="reviews"></div></div>
   ${row("More like this", m.similar.results)}`;
   write("recent", [{id:m.id, title:m.title, poster_path:m.poster_path, vote_average:m.vote_average, release_date:m.release_date}, ...read("recent").filter(x => x.id !== m.id)].slice(0,15));
-  reviews(Number(m.id)); carousel(); rails(); moreRows(run);
+  reviews(Number(m.id)); carousel(); rails(); moreRows(run, m);
 }
 
 async function tvShow(id, run) {
@@ -1350,7 +1392,7 @@ async function tvShow(id, run) {
   } catch (err) {
     if (run === page && box.isConnected) box.innerHTML = "<p>Could not load episodes. The download button remains available.</p>";
   }
-  carousel(); rails(); moreRows(run);
+  carousel(); rails(); moreRows(run, m);
 }
 
 async function episodes(m, run) {
