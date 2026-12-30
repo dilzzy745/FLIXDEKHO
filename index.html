@@ -648,22 +648,23 @@ header{z-index:40}#find{z-index:35;padding-top:80px}.tabs{z-index:45}.scrim{z-in
 
 
 </style><style>
-.sp{position:relative;isolation:isolate;padding:22px 0!important;overflow:hidden;min-height:250px}
-.sp-bg{position:absolute;inset:0;z-index:-1;background:center top/cover;-webkit-mask:linear-gradient(#000 45%,#0000);mask:linear-gradient(#000 45%,#0000);opacity:.6}
-.sp h2{margin:0;padding:0 4%;font:800 clamp(20px,3vw,30px) var(--font);color:#fff}
-.sp>p{margin:4px 0 0;padding:0 4%;color:#c3c7d2;font-size:13px}
-.sp.hub h2{padding-top:110px}
-.sp-row{display:flex;gap:14px;overflow-x:auto;padding:16px 4% 4px;scroll-snap-type:x mandatory;scroll-padding:0 4%;scrollbar-width:none}
-.px{flex:0 0 clamp(220px,26vw,340px);scroll-snap-align:start;color:#fff;text-decoration:none}
-.px i{display:block;position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#171a24;box-shadow:0 0 0 1px #e8c47a55}
-.px img{width:100%;height:100%;object-fit:cover}
-.px .lg{position:absolute;left:12px;bottom:10px;width:40%;height:38%;object-fit:contain;object-position:left bottom;filter:brightness(0) invert(1)}
-.px b{display:block;margin-top:9px;font:700 14px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.px small{color:#9aa0b0;font-size:12px}
-.sp.live .px{flex-basis:clamp(260px,38vw,500px)}
-.sp.live .px img{animation:pan 9s ease-in-out infinite alternate}
+.sp{position:relative;isolation:isolate;overflow:hidden;min-height:230px}
+.sp .shead{margin:0 0 4px}
+.sp>p{margin:0;padding:0 4%;color:#9aa0b0;font:500 12px var(--font)}
+.sp.hub{padding:150px 0 14px!important}
+.sp-bg{position:absolute;inset:0;z-index:-1;background:center top/cover}
+.sp-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(#08090d00 25%,#08090dcc 60%,#08090d)}
+.sp-row{display:flex;gap:12px;overflow-x:auto;padding:12px 4% 4px;scroll-snap-type:x mandatory;scroll-padding:0 4%;scrollbar-width:none}
+.spc{flex:0 0 clamp(170px,23vw,300px);min-width:0;scroll-snap-align:start;color:#fff;text-decoration:none}
+.spc i{display:block;position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#171a24;box-shadow:0 0 0 1px #ffffff30}
+.spc img{width:100%;height:100%;object-fit:cover}
+.spc .lg{position:absolute;left:10px;bottom:8px;width:40%;height:38%;object-fit:contain;object-position:left bottom;filter:brightness(0) invert(1)}
+.spc b{display:block;margin-top:8px;font:600 13px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spc small{display:block;color:#9aa0b0;font:400 11px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp.wide .spc{flex-basis:clamp(230px,34vw,440px)}
+.sp.wide .spc img{animation:pan 9s ease-in-out infinite alternate}
 @keyframes pan{from{transform:scale(1.02)}to{transform:scale(1.18) translateX(-4%)}}
-@media(prefers-reduced-motion:reduce){.sp.live .px img{animation:none}}
+@media(prefers-reduced-motion:reduce){.sp.wide .spc img{animation:none}}
 </style>
 </head><body>
 <header>
@@ -842,7 +843,7 @@ async function ottPage(run, id) {
 const skeleton = () => `<div class="sk">${'<div class="w-32 shrink-0 md:w-48"><i></i><u></u><u></u></div>'.repeat(9)}</div>`;
 let watcher;
 /* ---------- premium rows after every 4 sections ---------- */
-const pxCard = (href, pic, name, sub, logo) => `<a class="px" href="${href}"><i><img loading="lazy" src="${tm(pic,"w780")}" alt="">${logo ? `<img class="lg" src="${tm(logo,"w300")}" alt="">` : ""}</i><b>${esc(name)}</b><small>${esc(sub || "")}</small></a>`;
+const pxCard = (href, pic, name, sub, logo) => `<a class="spc" href="${href}"><i><img loading="lazy" src="${tm(pic,"w780")}" alt="">${logo ? `<img class="lg" src="${tm(logo,"w300")}" alt="">` : ""}</i><b>${esc(name)}</b><small>${esc(sub || "")}</small></a>`;
 const filmCard = m => pxCard("movie.html?id=" + Number(m.id), m.backdrop_path, m.title, day(m.release_date));
 const epCard = (t, e) => pxCard(`play.html?type=tv&id=${Number(t.id)}&season=${Number(e.season_number)}&episode=${Number(e.episode_number)}`, e.still_path || t.backdrop_path, e.name || t.name, `${t.name} S${Number(e.season_number)} E${Number(e.episode_number)}, ${day(e.air_date)}`);
 
@@ -873,7 +874,7 @@ const studios = async () => {
 };
 const world = (title, type, params) => async () => {
   const d = await get("/discover/" + type, {sort_by:"popularity.desc", ...params});
-  return {kind:"live", title, cards:d.results.filter(x => x.backdrop_path).slice(0,12).map(x => type === "tv" ? pxCard("#tv/" + Number(x.id), x.backdrop_path, x.name, day(x.first_air_date)) : filmCard(x))};
+  return {kind:"wide", title, cards:d.results.filter(x => x.backdrop_path).slice(0,12).map(x => type === "tv" ? pxCard("#tv/" + Number(x.id), x.backdrop_path, x.name, day(x.first_air_date)) : filmCard(x))};
 };
 
 const SPOTS = [
@@ -895,7 +896,7 @@ const spotWatcher = new IntersectionObserver(es => es.forEach(async ({isIntersec
     const d = await SPOTS[target.dataset.spot]();
     if (!target.isConnected) return;
     target.className = "sec sp " + (d.kind || "");
-    target.innerHTML = `${d.bg ? `<div class="sp-bg" style="background-image:url(${tm(d.bg,"w1280")})"></div>` : ""}<h2>${esc(d.title)}</h2>${d.sub ? `<p>${esc(d.sub)}</p>` : ""}<div class="sp-row">${d.cards.join("")}</div>`;
+    target.innerHTML = `${d.bg ? `<div class="sp-bg" style="background-image:url(${tm(d.bg,"w1280")})"></div>` : ""}${head(esc(d.title))}${d.sub ? `<p>${esc(d.sub)}</p>` : ""}<div class="sp-row">${d.cards.join("")}</div>`;
   } catch { target.remove(); }
 }), {rootMargin:"500px"});
 function weave() {
