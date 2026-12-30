@@ -1179,36 +1179,21 @@ async function filled(first, id, map = x => x) {
 }
 /* main poster slider: five picks in a fixed order */
 const STARS = ["Shah Rukh Khan","Salman Khan","Aamir Khan","Ranbir Kapoor","Ranveer Singh","Hrithik Roshan","Akshay Kumar","Ajay Devgn","Deepika Padukone","Alia Bhatt","Kartik Aaryan","Vicky Kaushal"];
-/* main poster: recent popular Hindi films with a big star in a leading role */
-async function starPicks() {
-  const today = Date.now() + 19800000, iso = t => new Date(t).toISOString().slice(0,10);
-  const all = await Promise.all(STARS.map(async name => {
-    const who = (await get("/search/person", {query:name}).catch(() => null))?.results?.[0];
-    if (!who) return [];
-    const c = await get(`/person/${who.id}/movie_credits`).catch(() => null);
-    return (c?.cast || []).filter(m => m.order < 4 && m.original_language === "hi" && m.backdrop_path && m.poster_path && m.vote_count >= 5 && !m.genre_ids.includes(99) && m.release_date && m.release_date <= iso(today))
-      .map(m => ({...m, _kind:"movie", tag:name.toUpperCase()}));
-  }));
-  const films = all.flat(), picks = [], ids = new Set(), stars = new Set();
-  /* newest year first; go further back only to fill 6 slides */
-  for (const days of [365, 730, 1460]) {
-    const from = iso(today - days * 864e5);
-    for (const m of films.filter(f => f.release_date >= from).sort((x,y) => y.popularity - x.popularity)) {
-      if (picks.length < 6 && !ids.has(m.id) && !stars.has(m.tag)) { picks.push(m); ids.add(m.id); stars.add(m.tag); }
-    }
-  }
-  return picks;
-}
+/* main poster order: India 1, Global 1, Latest release, India 2, Global 2 */
 async function heroSlides(run) {
-  let picks = await starPicks();
-  if (!picks.length) {
-    const d = await get("/discover/movie", {with_original_language:"hi", "primary_release_date.lte":TODAY, "primary_release_date.gte":new Date(Date.now() - 365 * 864e5).toISOString().slice(0,10), sort_by:"popularity.desc"}).catch(() => ({results:[]}));
-    picks = d.results.filter(m => m.backdrop_path && m.poster_path).slice(0,6).map(m => ({...m, _kind:"movie", tag:"LATEST HINDI"}));
-  }
-  const full = await Promise.all(picks.map(async p => {
-    const d = await get(`/${p._kind}/${p.id}`, extras).catch(() => p);
-    return {...d, _kind:p._kind, tag:p.tag, title:d.title || d.name, release_date:d.release_date || d.first_air_date};
-  }));
+  const from = new Date(Date.now() - 180 * 864e5).toISOString().slice(0,10);
+  const list = async (path, q) => ((await get(path, q).catch(() => null))?.results || []).filter(m => m.backdrop_path && m.poster_path).map(m => ({...m, _kind:"movie"}));
+  const [india, world, latest] = await Promise.all([
+    list("/discover/movie", {with_origin_country:"IN", "primary_release_date.gte":from, "primary_release_date.lte":TODAY, sort_by:"popularity.desc"}),
+    list("/trending/movie/week"),
+    list("/discover/movie", {...SECTIONS.latest[2], "primary_release_date.gte":from})
+  ]);
+  const used = new Set();
+  const full = [[india,"POPULAR IN INDIA"], [world,"POPULAR GLOBALLY"], [latest,"LATEST RELEASE"], [india,"POPULAR IN INDIA"], [world,"POPULAR GLOBALLY"]].map(([l, tag]) => {
+    const m = l.find(x => !used.has(x.id));
+    if (m) used.add(m.id);
+    return m && {...m, tag};
+  }).filter(Boolean);
   const hero = document.querySelector(".md-hero-skel");
   if (run !== page || !hero) return;
   if (!full.length) return hero.remove();
@@ -1217,6 +1202,13 @@ async function heroSlides(run) {
   wrap.innerHTML = banner(full.map(m => slideHtml(m, "Play Now", `location.href='${m._kind === "tv" ? "#tv/" + Number(m.id) : "movie.html?id=" + Number(m.id)}'`, m.tag)).join(""));
   hero.replaceWith(wrap.firstElementChild);
   carousel();
+  /* trailers load after the posters are on screen */
+  const slides = [...document.querySelectorAll(".hero .slide")];
+  full.forEach(async (m, n) => {
+    const d = await get(`/movie/${m.id}`, extras).catch(() => null);
+    const key = d?.videos?.results.find(v => v.site === "YouTube" && v.type === "Trailer")?.key;
+    if (key && slides[n]) slides[n].dataset.trailer = key;
+  });
 }
 async function home(run) {
   shown.clear();
