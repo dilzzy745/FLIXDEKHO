@@ -1791,4 +1791,14 @@ html.light .flake{background:#345;box-shadow:none}
 .mv.mvp form{max-width:100%}
 }
 </style>
+<style>
+/* still, near-black placeholders; posters fade in when ready */
+.md-skel-poster,.md-skel-line,.md-hero-skel,.sk i,.sk u,.skhero,.ep-skeleton i,.ep-skeleton span,.mdr-sk{background:color-mix(in srgb,#fff 5%,var(--bg,#000))!important;animation:none!important;border-radius:6px!important}
+.md-skel-head.md-skel-line{height:36px!important;border-radius:4px!important}
+.pc .art{background:color-mix(in srgb,#fff 5%,var(--bg,#000))}
+.pc .art img{opacity:0;transition:opacity .45s ease,transform .6s cubic-bezier(.22,1,.36,1)!important}
+.pc .art img.in{opacity:1}
+.md-loaded,.md-loaded .pc{animation:none!important}
+</style>
+<script>["load","error"].forEach(type => document.addEventListener(type, e => { if (e.target.tagName === "IMG") e.target.classList.add("in"); }, true));</script>
 </body></html>
