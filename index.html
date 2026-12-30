@@ -1814,4 +1814,10 @@ html.light .flake{background:#345;box-shadow:none}
 .sp.feat .shead h2{font:800 clamp(28px,8vw,48px)/1.05 "Inter",var(--font)!important;text-transform:uppercase;letter-spacing:-.01em;max-width:9em;color:#fff;text-shadow:0 2px 14px #000a!important}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&display=swap" rel="stylesheet">
+<style>
+/* section titles: smaller, with a glowing orange dot */
+.shead h2,.sp .shead h2,.sp.feat .shead h2,.mvp h3,.more h2{display:flex;align-items:flex-start;gap:11px;font:800 clamp(16px,4.2vw,20px)/1.25 "Inter",var(--font)!important;letter-spacing:-.015em}
+.sp.feat .shead h2{font-size:clamp(21px,5.6vw,30px)!important;letter-spacing:.01em;max-width:none}
+.shead h2::before,.mvp h3::before,.more h2::before{content:""!important;display:block!important;flex:none;width:8px;height:8px;margin:calc(.625em - 4px) 0 0 3px;border:0;border-radius:50%;background:#ff7a1a;box-shadow:0 0 0 3px #ff7a1a33,0 0 10px 1px #ff7a1a99;transform:none}
+</style>
 </body></html>
