@@ -53,7 +53,8 @@ main{max-width:1200px;margin:auto;padding:0 0 60px;display:flex;flex-direction:c
 .fs-btn:active{transform:translateY(0)}
 .fs-btn svg{width:16px;height:16px}
 
-/* ---------- FULLSCREEN + 90° ROTATE on the IFRAME only ---------- */
+/* ---------- TRUE FULLSCREEN + 90° ROTATE on the IFRAME only ---------- */
+/* Fixed full-viewport overlay containing only the rotated iframe */
 body.fs-active{overflow:hidden}
 body.fs-active .stage iframe{
   position:fixed;
@@ -265,13 +266,9 @@ function play() {
   }
 }
 
-/* ---------- FULLSCREEN + 90° ROTATE on iframe only ---------- */
+/* ---------- TRUE FULLSCREEN + 90° ROTATE on iframe only ---------- */
 let fsOn = false;
-let fsTimer = null;
 
-/* Enter: request native fullscreen on the IFRAME, then apply 90° rotate CSS.
-   If native API is blocked (common inside sandboxed/iframe-hosted pages),
-   fall back to a fixed-position rotated overlay that still fills the screen. */
 function enterFs() {
   const iframe = document.getElementById("matchPlayer");
   if (!iframe) return;
@@ -280,7 +277,6 @@ function enterFs() {
   updateFsButton(true);
 
   const applyRotate = () => {
-    // 90° rotation, filling the screen; swapped width/height so rotated content covers viewport
     iframe.style.position = "fixed";
     iframe.style.top = "50%";
     iframe.style.left = "50%";
@@ -293,7 +289,6 @@ function enterFs() {
     iframe.style.border = "0";
   };
 
-  // Try native fullscreen on the iframe first
   const req = iframe.requestFullscreen || iframe.webkitRequestFullscreen || iframe.msRequestFullscreen;
   if (req) {
     Promise.resolve(req.call(iframe)).then(applyRotate).catch(applyRotate);
@@ -340,7 +335,6 @@ function updateFsButton(on) {
 document.getElementById("fsBtn").addEventListener("click", toggleFs);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && fsOn) exitFs(); });
 
-/* If the user leaves native fullscreen via the OS (Esc/swipe), clean up the rotation too */
 ["fullscreenchange", "webkitfullscreenchange", "msfullscreenchange"].forEach(ev => {
   document.addEventListener(ev, () => {
     const active = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
@@ -349,7 +343,6 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && fsOn) exit
 });
 
 function renderServers() {
-  // Binge first ONLY for Indian content; otherwise natural order
   const list = state.indian
     ? [...STREAMS].sort((a, b) => (a.n === BINGE_ID ? -1 : b.n === BINGE_ID ? 1 : a.n - b.n))
     : STREAMS;
