@@ -1070,14 +1070,14 @@ const spotWatcher = new IntersectionObserver(es => es.forEach(async ({isIntersec
     target.innerHTML = `${d.bg ? `<picture class="sp-bg">${d.tall ? `<source media="(max-width:700px)" srcset="${tm(d.tall,"w780")}">` : ""}<img src="${tm(d.bg,"w1280")}" alt=""></picture>` : ""}${d.top ? "" : head(esc(d.title))}${d.sub ? `<p>${esc(d.sub)}</p>` : ""}${d.top || ""}<div class="sp-wrap"><button class="sp-go l" aria-label="Scroll left">‹</button><div class="sp-row">${d.cards.join("")}</div><button class="sp-go r" aria-label="Scroll right">›</button></div>`;
     target.querySelectorAll(".sp-go").forEach(b => b.onclick = () => { const r = target.querySelector(".sp-row"); r.scrollBy({left:(b.classList.contains("l") ? -.85 : .85) * r.clientWidth, behavior:"smooth"}); });
   } catch { target.remove(); }
-}), {rootMargin:"500px"});
+}), {rootMargin:"1600px"});
 const spotSkeleton = `<div class="md-skel-head md-skel-line"></div><div class="sp-row sp-sk">${'<div class="spc"><i class="md-skel-poster"></i><i class="md-skel-line"></i><i class="md-skel-line short"></i></div>'.repeat(5)}</div>`;
 function weave() {
   if (!$("#app").querySelector("[data-spot]")) usedCards.clear();
   let count = 0, n = 0;
   [...$("#app").querySelectorAll("section.sec")].forEach(el => {
     if (el.dataset.spot !== undefined) { count = 0; n = Number(el.dataset.spot) + 1; return; }
-    if (++count < 4 || el.nextElementSibling?.dataset.spot !== undefined || load("plain", 0)) return;
+    if (++count < (n ? 4 : 2) || el.nextElementSibling?.dataset.spot !== undefined || load("plain", 0)) return;
     el.insertAdjacentHTML("afterend", `<section class="sec sp md-loading" data-spot="${n++}" aria-busy="true">${spotSkeleton}</section>`);
     spotWatcher.observe(el.nextElementSibling);
     count = 0;
@@ -1104,6 +1104,7 @@ function moreRows(run, m) {
   if (studio) sources.push([`From ${studio.name}`, () => find({with_companies:studio.id})]);
   genres.forEach(g => sources.push([`${g.name} in the same language`, () => find({with_genres:g.id, with_original_language:lang}, 2)]));
   let n = 0, busy = false, empty = 0;
+  const ready = sources.slice(0, 4).map(s => s[1]().catch(() => []));
   const next = i => {
     if (i < sources.length) return sources[i];
     const k = i - sources.length, count = genres.length || 1, g = genres[k % count];
@@ -1112,13 +1113,15 @@ function moreRows(run, m) {
     return [`${label} ${g ? g.name : "titles"}${page > 1 ? ", part " + page : ""}`, () => find({...(g && {with_genres:g.id}), ...sort}, page), k % 3 === 2 ? "wide" : ""];
   };
   const end = document.createElement("div"); end.style.height = "1px"; $("#app").append(end);
+  const clips = (m.videos?.results || []).filter(v => v.site === "YouTube").slice(0, 8);
+  if (clips.length && m.backdrop_path) end.insertAdjacentHTML("beforebegin", motionRow(`Moments from ${m.title}`, clips.map(v => ({key:v.key, name:v.name, sub:v.type, href:"#trailer", pic:tm(m.backdrop_path, "w780")}))));
   watcher?.disconnect();
   watcher = new IntersectionObserver(async ([entry]) => {
     if (!entry.isIntersecting || busy || run !== page) return;
     busy = true;
     end.innerHTML = skeleton();
     const index = n++, [title, fetcher, style] = next(index);
-    const found = await fetcher().catch(() => []);
+    const found = await (ready[index] || fetcher().catch(() => []));
     if (run !== page) return;
     const items = found.filter(x => x.poster_path && !done.has(type + x.id) && done.add(type + x.id)).slice(0, 20).map(asItem);
     end.innerHTML = "";
@@ -1136,7 +1139,7 @@ function moreRows(run, m) {
     busy = false;
     watcher.unobserve(end);
     if (empty < 6) watcher.observe(end);
-  }, {rootMargin:"500px"});
+  }, {rootMargin:"1600px"});
   watcher.observe(end);
 }
 function endless(run) {
@@ -1187,6 +1190,8 @@ async function home(run) {
     ["indianseries","Indian web series",()=>get("/discover/tv",{with_origin_country:"IN",sort_by:"popularity.desc"})]
   ];
   $("#app").innerHTML = heroSkeleton() + specs.map(([id,title])=>sectionSkeleton(title,id)).join("");
+  weave();
+  SPOTS.slice(0, 2).forEach(load_ => load_().catch(() => {}));
   const tasks = specs.map(async ([id,title,fetcher]) => {
     try {
       const data = await fetcher();
@@ -1690,6 +1695,127 @@ html.light .flake{background:#345;box-shadow:none}
   };
   $("#fres").addEventListener("click", e => { if (e.target.closest("a")) remember(fq.value.trim()); }, true);
   document.querySelectorAll(".q").forEach(q => q.onfocus = () => { drawer(false); q.blur(); find(); });
+})();
+</script>
+<style>
+.mo{margin:32px 0 0}.mo-row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 4%;padding:0 4%;scrollbar-width:none}
+.mo .pc{flex:0 0 min(84vw,430px);scroll-snap-align:start}.mo .pc .art{aspect-ratio:16/9;box-shadow:0 0 0 1px var(--acc),0 18px 40px -22px var(--acc)}
+.mo .art img{animation:drift 8s ease-in-out infinite alternate}
+.mo iframe{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);border:0;border-radius:10px;pointer-events:none;opacity:0;transition:opacity .5s}.mo iframe.on{opacity:1}
+@keyframes drift{to{transform:scale(1.14) translate(-3%,-2%)}}
+.track>.pw,.sp-row>.pc{animation:rise .5s cubic-bezier(.22,1,.36,1) both;animation-timeline:view(inline);animation-range:entry 0% entry 60%}
+@supports (animation-timeline:view()){@keyframes rise{from{opacity:.25;transform:scale(.86) rotate(2deg)}to{opacity:1;transform:none}}}
+.pc:active{transform:scale(.96);transition:transform .15s}
+@media(prefers-reduced-motion:reduce){.mo .art img,.track>.pw,.sp-row>.pc{animation:none}}
+</style>
+<script>
+(() => {
+  /* ---------- moving cards: muted trailer clips play inside the card in view ---------- */
+  const still = matchMedia("(prefers-reduced-motion:reduce)").matches || navigator.connection?.saveData;
+  let current;
+  const stop = () => { current?.querySelector("iframe")?.remove(); current = null; };
+  const shown = new Map();
+  const start = card => {
+    if (card === current || still || location.protocol === "file:") return;
+    stop(); current = card;
+    if (!card) return;
+    const key = encodeURIComponent(card.dataset.clip);
+    card.querySelector(".art").insertAdjacentHTML("beforeend", `<iframe src="https://www.youtube.com/embed/${key}?enablejsapi=1&autoplay=1&mute=1&controls=0&playsinline=1&rel=0&loop=1&playlist=${key}&origin=${encodeURIComponent(location.origin)}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1" title="Clip"></iframe>`);
+    const f = card.querySelector("iframe");
+    f.onload = () => f.contentWindow.postMessage(JSON.stringify({event:"listening"}), "https://www.youtube.com");
+  };
+  addEventListener("message", e => {
+    if (e.origin !== "https://www.youtube.com" || !current) return;
+    const f = current.querySelector("iframe");
+    try { if (f && e.source === f.contentWindow && JSON.parse(e.data).info?.playerState === 1) f.classList.add("on"); } catch {}
+  });
+  const eye = new IntersectionObserver(list => {
+    list.forEach(x => shown.set(x.target, x.intersectionRatio));
+    const best = [...shown].filter(([c, r]) => c.isConnected && r > .75).sort((a,b) => b[1] - a[1])[0];
+    if (!current || (shown.get(current) || 0) <= .75 || !current.isConnected) start(best?.[0] || null);
+  }, {threshold:[0,.75,1]});
+  window.motionRow = (title, cards) => `<section class="mo">${head(esc(title))}<div class="mo-row">${cards.map(c => `<a class="pc" href="${c.href}"${c.id ? ` data-id="${Number(c.id)}"` : ""} data-clip="${esc(c.key)}"><span class="art"><img loading="lazy" src="${c.pic}" alt=""></span><b>${esc(c.name)}</b><small>${esc(c.sub || "")}</small></a>`).join("")}</div></section>`;
+  new MutationObserver(() => document.querySelectorAll("[data-clip]:not([data-eye])").forEach(c => { c.dataset.eye = 1; eye.observe(c); })).observe(document.body, {childList:true, subtree:true});
+  addEventListener("hashchange", stop);
+
+  /* trending films as a moving section, near the top of the home page */
+  const moving = async () => {
+    const films = (await get("/trending/movie/week")).results.filter(m => m.backdrop_path).slice(0, 10);
+    const cards = await Promise.all(films.map(async m => {
+      const v = (await get(`/movie/${m.id}/videos`).catch(() => ({results:[]}))).results.find(v => v.site === "YouTube" && /Trailer|Teaser|Clip/.test(v.type));
+      if (!v) return null;
+      seen[m.id] = m;
+      return {id:m.id, key:v.key, name:m.title, sub:"In motion", href:"movie.html?id=" + Number(m.id), pic:tm(m.backdrop_path, "w780")};
+    }));
+    return cards.filter(Boolean);
+  };
+  const addMoving = async () => {
+    if (location.pathname.toLowerCase().endsWith("movie.html") || (location.hash && location.hash !== "#top")) return;
+    const run = page, cards = await moving().catch(() => []);
+    const top = document.getElementById("s-top");
+    if (run === page && cards.length && top && !$("#app .mo")) top.insertAdjacentHTML("afterend", motionRow("Posters that move", cards));
+  };
+  new MutationObserver(() => { const top = document.getElementById("s-top"); if (top && !top.dataset.moved) { top.dataset.moved = 1; addMoving(); } }).observe($("#app"), {childList:true});
+  const first = document.getElementById("s-top"); if (first) { first.dataset.moved = 1; addMoving(); }
+
+  /* ---------- search that fixes spelling and learns from the user ---------- */
+  const get_ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const clean = s => s.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, "");
+  const words = new Set([..."Panchayat|Mirzapur|The Family Man|Sacred Games|Scam 1992|Kota Factory|Gullak|Aspirants|Farzi|Paatal Lok|Asur|Delhi Crime|India's Got Latent|Special Ops|Rocket Boys|Maharani|Jamtara|Aarya|Criminal Justice|Heeramandi|Pushpa|Baahubali|K.G.F|Kantara|Jawan|Pathaan|Animal|Dangal|3 Idiots|RRR|Stree|Drishyam|Sholay|Dhurandhar|Saiyaara|Chhaava|Kalki 2898 AD|Jailer|Leo|Vikram|Salaar|Devara|Avengers|Spider-Man|Harry Potter|Stranger Things|Game of Thrones|Money Heist|Squid Game|Breaking Bad|Interstellar|Inception|Oppenheimer|Avatar|The Boys|Wednesday|Peaky Blinders".split("|"), ...get_("vocab", [])]);
+  const learn = list => { list.forEach(t => t && words.add(t)); write("vocab", [...words].slice(-600)); };
+  let fed;
+  const feed = () => fed ||= Promise.all(["/trending/all/week","/movie/popular","/tv/popular","/tv/top_rated","/movie/top_rated"].flatMap(p => [1,2].map(n => get(p, {page:n}).catch(() => ({results:[]})))))
+    .then(all => learn(all.flatMap(d => d.results.map(x => x.title || x.name))));
+  const distance = (a, b) => {
+    const d = Array.from({length:a.length + 1}, (_, i) => [i, ...Array(b.length).fill(0)]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] !== b[j-1]));
+      if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1);
+    }
+    return d[a.length][b.length];
+  };
+  const close = text => {
+    const q = clean(text), known = get_("fixes", {})[q];
+    if (known) return [known];
+    if (q.length < 3) return [];
+    const limit = Math.max(1, Math.floor(q.length / 3));
+    return [...words].map(t => { const c = clean(t); return [t, c.startsWith(q) ? 0 : Math.min(distance(q, c), distance(q, c.slice(0, q.length)) + .5)]; })
+      .filter(x => x[1] <= limit).sort((a,b) => a[1] - b[1] || a[0].length - b[0].length).map(x => x[0]).slice(0, 6);
+  };
+  const baseFind = findAll;
+  let typed = "", offered = "";
+  findAll = async text => {
+    await feed();
+    const q = clean(text), direct = (await get("/search/multi", {query:text}).catch(() => ({results:[]}))).results;
+    const good = direct.some(x => clean(x.title || x.name || "").includes(q));
+    const fix = good ? null : close(text)[0];
+    typed = fix ? q : ""; offered = fix || "";
+    if (good) learn(direct.slice(0, 5).map(x => x.title || x.name));
+    return fix ? `<h4>Showing results for “${esc(fix)}”</h4>` + await baseFind(fix) : baseFind(text);
+  };
+  /* remember which title the user opened after a misspelling */
+  document.addEventListener("click", e => {
+    const name = e.target.closest("#fres .pc")?.querySelector("b")?.textContent;
+    if (!name) return;
+    learn([name]);
+    if (typed && clean(name) === clean(offered)) write("fixes", {...get_("fixes", {}), [typed]:name});
+  }, true);
+  const fq = $("#fq"), sg = $("#sg");
+  let wait, turn = 0;
+  fq.addEventListener("focus", feed);
+  fq.oninput = () => {
+    clearTimeout(wait); clearTimeout(typing);
+    const text = fq.value.trim(), mine = ++turn;
+    if (!text) return fq.onfocus();
+    wait = setTimeout(async () => {
+      await feed();
+      const live = (await get("/search/multi", {query:text}).catch(() => ({results:[]}))).results.map(x => x.title || x.name).filter(Boolean);
+      if (mine !== turn) return;
+      const list = [...new Set([...close(text), ...live])].slice(0, 8);
+      sg.innerHTML = list.map(t => `<button data-q="${esc(t)}"><i>⌕</i><span>${esc(t)}</span></button>`).join("");
+    }, 220);
+  };
 })();
 </script>
 </body></html>
