@@ -649,39 +649,34 @@ header{z-index:40}#find{z-index:35;padding-top:80px}.tabs{z-index:45}.scrim{z-in
 
 </style><style>
 .sp{position:relative;isolation:isolate;overflow:hidden}
-.sp:empty{min-height:180px}
 .sp .shead{margin:0 0 12px}
 .sp .shead+p{margin:-8px 0 12px}
 .sp>p{margin:0;padding:0 4%;color:#9aa0b0;font:500 12px var(--font)}
-.sp.hub{padding:260px 0 0!important}
+.sp.hub{padding:170px 0 0!important}
 .sp-bg{position:absolute;inset:0;z-index:-1;display:block}
 .sp-bg img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
 .sp-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(#08090d00 25%,#08090dcc 60%,#08090d)}
 .sp-row{display:flex;gap:12px;overflow-x:auto;padding:0 4%;scroll-snap-type:x mandatory;scroll-padding:0 4%;scrollbar-width:none}
-.spc{flex:0 0 clamp(170px,23vw,300px);min-width:0;scroll-snap-align:start;color:#fff;text-decoration:none}
-.spc i{display:block;position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#171a24;box-shadow:0 0 0 1px #ffffff30}
-.spc img{width:100%;height:100%;object-fit:cover}
-.spc .lg{position:absolute;left:10px;bottom:8px;width:40%;height:38%;object-fit:contain;object-position:left bottom;filter:brightness(0) invert(1)}
-.spc b{display:block;margin-top:8px;font:600 13px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.spc small{display:block;color:#9aa0b0;font:400 11px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sp.wide .spc{flex-basis:clamp(230px,34vw,440px)}
-.sp.wide .spc img{animation:pan 9s ease-in-out infinite alternate}
-@keyframes pan{from{transform:scale(1.02)}to{transform:scale(1.18) translateX(-4%)}}
-@media(prefers-reduced-motion:reduce){.sp.wide .spc img{animation:none}}
 .sp-wrap{position:relative}
 .sp-go{display:none;position:absolute;top:35%;z-index:3;width:44px;height:44px;border:1px solid #ffffff40;border-radius:50%;background:#000c;color:#fff;font-size:24px;cursor:pointer}
 .sp-go.l{left:8px}.sp-go.r{right:8px}
 @media(hover:hover) and (min-width:701px){.sp-go{display:block}}
-.sp-ban{display:block;position:relative;margin:0 4% 12px;aspect-ratio:21/7;border-radius:14px;overflow:hidden;background:#14182a;color:#fff;text-decoration:none}
-.sp-ban img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:fade 12s infinite}
-.sp-ban img:nth-child(2){animation-delay:4s}.sp-ban img:nth-child(3){animation-delay:8s}
-@keyframes fade{0%{opacity:0;transform:scale(1)}8%,33%{opacity:1}41%,100%{opacity:0;transform:scale(1.12)}}
-.sp-ban span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:6px;padding:14px;background:linear-gradient(90deg,#000d,#0000 75%);font:800 clamp(17px,3vw,34px) var(--font)}
-.sp-ban em{font:700 12px var(--font);font-style:normal;background:#fff;color:#000;padding:7px 14px;border-radius:8px}
-.sp.actors .spc{flex:0 0 clamp(108px,12vw,170px)}
-.sp.actors .spc i{aspect-ratio:3/4}
-@media(max-width:700px){.sp.hub{padding-top:105vw!important}.sp.hub .sp-bg{bottom:auto;height:150vw}.sp-ban{aspect-ratio:16/9}}
-@media(prefers-reduced-motion:reduce){.sp-ban img{animation:none}.sp-ban img:first-child{opacity:1}}
+.spc{flex:0 0 clamp(165px,23vw,290px);width:auto;min-width:0;scroll-snap-align:start}
+.sp .pc .art{aspect-ratio:16/9}
+.sp.wide .spc{flex-basis:clamp(230px,34vw,420px)}
+.sp.actors .spc{flex-basis:clamp(112px,12vw,170px)}
+.sp.actors .pc .art{aspect-ratio:3/4}
+.pc .art .lg{position:absolute;left:12px;bottom:10px;width:40%;height:36%;object-fit:contain;object-position:left bottom;filter:brightness(0) invert(1)}
+.sp-sk .md-skel-poster{display:block;aspect-ratio:16/9;height:auto;border-radius:14px}
+.sp-ban{display:grid;grid-template-columns:40% 36% 24%;align-items:center;margin:0 4% 12px;height:clamp(84px,13vw,150px);border-radius:12px;overflow:hidden;background:radial-gradient(circle at 25% 50%,#2450b8,#0c1a4a 75%);color:#fff;text-decoration:none;container-type:inline-size}
+.sp-ban strong{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.05;font:italic 800 clamp(14px,4.6cqw,34px) var(--font);text-transform:uppercase;color:#ffc928;text-shadow:0 2px 0 #8a1010}
+.sp-ban strong small{font:800 clamp(10px,2.7cqw,20px) var(--font);color:#fff;text-shadow:none}
+.sp-ban u{display:flex;height:100%}
+.sp-ban u i{flex:1;margin-right:-5px;clip-path:polygon(0 0,100% 0,78% 100%,22% 100%);background:#e8a317}
+.sp-ban u i:nth-child(2){background:#c4151c}.sp-ban u i:nth-child(3){background:#1d7fd0}
+.sp-ban u img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.sp-ban em{justify-self:center;font:700 clamp(10px,1.8cqw,14px) var(--font);font-style:normal;background:#fff;color:#000;padding:6px 10px;border-radius:7px;white-space:nowrap}
+@media(max-width:700px){.sp.hub{padding-top:52vw!important}.sp.hub .sp-bg{bottom:auto;height:100vw}.sp.hub .sp-bg img{object-position:center top}}
 </style>
 </head><body>
 <header>
@@ -860,9 +855,10 @@ async function ottPage(run, id) {
 const skeleton = () => `<div class="sk">${'<div class="w-32 shrink-0 md:w-48"><i></i><u></u><u></u></div>'.repeat(9)}</div>`;
 let watcher;
 /* ---------- premium rows after every 4 sections ---------- */
-const pxCard = (href, pic, name, sub, logo) => `<a class="spc" href="${href}"><i><img loading="lazy" src="${tm(pic,"w780")}" alt="">${logo ? `<img class="lg" src="${tm(logo,"w300")}" alt="">` : ""}</i><b>${esc(name)}</b><small>${esc(sub || "")}</small></a>`;
-const filmCard = m => pxCard("movie.html?id=" + Number(m.id), m.backdrop_path, m.title, day(m.release_date));
-const epCard = (t, e) => pxCard(`play.html?type=tv&id=${Number(t.id)}&season=${Number(e.season_number)}&episode=${Number(e.episode_number)}`, e.still_path || t.backdrop_path, e.name || t.name, `${t.name} S${Number(e.season_number)} E${Number(e.episode_number)}, ${day(e.air_date)}`);
+const pxCard = (href, pic, name, sub, logo, m) => { if (m) seen[m.id] = m; return `<a class="pc spc" href="${href}"${m ? ` data-id="${Number(m.id)}"` : ""}><span class="art"><img loading="lazy" src="${tm(pic,"w780")}" alt="">${logo ? `<img class="lg" src="${tm(logo,"w300")}" alt="">` : ""}</span><b>${esc(name)}</b><small>${esc(sub || "")}</small></a>`; };
+const filmCard = m => pxCard("movie.html?id=" + Number(m.id), m.backdrop_path, m.title, day(m.release_date), "", m);
+const tvItem = t => ({...t, _kind:"tv", title:t.name, release_date:t.first_air_date});
+const epCard = (t, e) => pxCard(`play.html?type=tv&id=${Number(t.id)}&season=${Number(e.season_number)}&episode=${Number(e.episode_number)}`, e.still_path || t.backdrop_path, e.name || t.name, `${t.name} S${Number(e.season_number)} E${Number(e.episode_number)}, ${day(e.air_date)}`, "", tvItem(t));
 
 const filmHub = (id, title, sub) => async () => {
   const c = await get("/collection/" + id);
@@ -891,13 +887,14 @@ const studios = async () => {
 };
 const world = (title, type, params) => async () => {
   const d = await get("/discover/" + type, {sort_by:"popularity.desc", ...params});
-  return {kind:"wide", title, cards:d.results.filter(x => x.backdrop_path).slice(0,12).map(x => type === "tv" ? pxCard("#tv/" + Number(x.id), x.backdrop_path, x.name, day(x.first_air_date)) : filmCard(x))};
+  return {kind:"wide", title, cards:d.results.filter(x => x.backdrop_path).slice(0,12).map(x => type === "tv" ? pxCard("#tv/" + Number(x.id), x.backdrop_path, x.name, day(x.first_air_date), "", tvItem(x)) : filmCard(x))};
 };
 
-const banner4 = (title, ids) => async () => {
+const banner4 = (title, ids, faces) => async () => {
   const sets = await Promise.all(ids.map(id => get("/collection/" + id)));
   const films = sets.flatMap(c => c.parts).filter(m => m.backdrop_path && m.release_date && new Date(m.release_date) <= new Date()).sort((a,b) => a.release_date.localeCompare(b.release_date));
-  const top = `<a class="sp-ban" href="movie.html?id=${Number(films[0].id)}">${sets.slice(0,3).map((c,i) => `<img src="${tm(c.backdrop_path || films[i].backdrop_path,"w1280")}" alt="">`).join("")}<span>${esc(title)}: ${films.length}-movie collection<em>Watch now</em></span></a>`;
+  const who = await Promise.all(faces.map(n => get("/search/person", {query:n}).then(d => d.results[0]).catch(() => null)));
+  const top = `<a class="sp-ban" href="movie.html?id=${Number(films[0].id)}"><strong>${esc(title)}<small>${films.length}-movie collection</small></strong><u>${who.map(x => `<i>${x?.profile_path ? `<img src="${tm(x.profile_path,"w342")}" alt="${esc(x.name)}">` : ""}</i>`).join("")}</u><em>Watch now</em></a>`;
   return {title, top, cards:films.map(filmCard)};
 };
 const actors = (title, names) => async () => {
@@ -910,11 +907,11 @@ const actors = (title, names) => async () => {
 
 const SPOTS = [
   filmHub(1241, "Welcome to Hogwarts", "All the Harry Potter films, in order"),
-  banner4("Spider-Man", [556, 125574, 531241]),
+  banner4("Spider-Man", [556, 125574, 531241], ["Tobey Maguire","Tom Holland","Andrew Garfield"]),
   newEpisodes,
   actors("Browse by actors", ["Shah Rukh Khan","Allu Arjun","Prabhas","Vijay","Mammootty","Deepika Padukone","Tom Cruise","Tom Hanks"]),
   studios,
-  banner4("Avengers", [86311]),
+  banner4("Avengers", [86311], ["Robert Downey Jr.","Chris Evans","Chris Hemsworth"]),
   world("Korean dramas", "tv", {with_original_language:"ko", with_genres:18}),
   showHub(1399, "Start from season 1"),
   world("Anime", "tv", {with_original_language:"ja", with_genres:16}),
@@ -929,17 +926,18 @@ const spotWatcher = new IntersectionObserver(es => es.forEach(async ({isIntersec
   try {
     const d = await SPOTS[target.dataset.spot]();
     if (!target.isConnected) return;
-    target.className = "sec sp " + (d.kind || "");
-    target.innerHTML = `${d.bg ? `<picture class="sp-bg">${d.tall ? `<source media="(max-width:700px)" srcset="${tm(d.tall,"w780")}">` : ""}<img src="${tm(d.bg,"w1280")}" alt=""></picture>` : ""}${head(esc(d.title))}${d.sub ? `<p>${esc(d.sub)}</p>` : ""}${d.top || ""}<div class="sp-wrap"><button class="sp-go l" aria-label="Scroll left">‹</button><div class="sp-row">${d.cards.join("")}</div><button class="sp-go r" aria-label="Scroll right">›</button></div>`;
+    target.className = "sec sp " + (d.kind || ""); target.removeAttribute("aria-busy");
+    target.innerHTML = `${d.bg ? `<picture class="sp-bg">${d.tall ? `<source media="(max-width:700px)" srcset="${tm(d.tall,"w780")}">` : ""}<img src="${tm(d.bg,"w1280")}" alt=""></picture>` : ""}${d.top ? "" : head(esc(d.title))}${d.sub ? `<p>${esc(d.sub)}</p>` : ""}${d.top || ""}<div class="sp-wrap"><button class="sp-go l" aria-label="Scroll left">‹</button><div class="sp-row">${d.cards.join("")}</div><button class="sp-go r" aria-label="Scroll right">›</button></div>`;
     target.querySelectorAll(".sp-go").forEach(b => b.onclick = () => { const r = target.querySelector(".sp-row"); r.scrollBy({left:(b.classList.contains("l") ? -.85 : .85) * r.clientWidth, behavior:"smooth"}); });
   } catch { target.remove(); }
 }), {rootMargin:"500px"});
+const spotSkeleton = `<div class="md-skel-head md-skel-line"></div><div class="sp-row sp-sk">${'<div class="spc"><i class="md-skel-poster"></i><i class="md-skel-line"></i><i class="md-skel-line short"></i></div>'.repeat(5)}</div>`;
 function weave() {
   let count = 0, n = 0;
   [...$("#app").querySelectorAll("section.sec")].forEach(el => {
     if (el.dataset.spot !== undefined) { count = 0; n = Number(el.dataset.spot) + 1; return; }
     if (++count < 4 || el.nextElementSibling?.dataset.spot !== undefined || n >= SPOTS.length) return;
-    el.insertAdjacentHTML("afterend", `<section class="sec sp" data-spot="${n++}"></section>`);
+    el.insertAdjacentHTML("afterend", `<section class="sec sp md-loading" data-spot="${n++}" aria-busy="true">${spotSkeleton}</section>`);
     spotWatcher.observe(el.nextElementSibling);
     count = 0;
   });
