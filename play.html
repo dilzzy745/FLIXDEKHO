@@ -182,6 +182,7 @@ const state = {
 };
 
 /* 5 streams — Hindi first in array (default for everything except Indian web series) */
+/* 5 streams — Hindi first in array (default for everything except Indian web series) */
 const STREAMS = [
   {
     n: 1, name: "Hindi", sandbox: true,
@@ -199,7 +200,8 @@ const STREAMS = [
   },
   {
     n: 3, name: "Stream 3", sandbox: true,
-    url: ({ imdb }) => `https://hdplay4u.net/${imdb || ""}`
+    url: ({ type, id, season, episode }) =>
+      `https://web.screenscape.fun/embed?tmdb=${id}&type=${type === "tv" ? "tv" : "movie"}&s=${season}&e=${episode}&autoplay=true`
   },
   {
     n: 4, name: "Stream 4", sandbox: false,
@@ -209,7 +211,7 @@ const STREAMS = [
         : `https://embed.vidrift.net/embed/movie/${id}`
   },
   {
-    n: 5, name: "Stream 5", sandbox: true,
+    n: 5, name: "Stream 5", sandbox: false,
     url: ({ type, id, season, episode }) =>
       type === "tv"
         ? `https://vidstuck.cc/embed/tv/${id}/${season}/${episode}?color=e50914&autoplay=false&back=false&progress=28`
