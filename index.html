@@ -1178,30 +1178,33 @@ async function filled(first, id, map = x => x) {
   return out.slice(0, 24);
 }
 /* main poster slider: five picks in a fixed order */
-async function heroSlides(run) {
-  const ago = days => new Date(Date.now() + 19800000 - days * 864e5).toISOString().slice(0,10);
-  const NOT_SERIES = "16,10762,10763,10764,10766,10767"; /* kids, animation, news, reality, soap, talk */
-  /* released at least 10 days ago; widen the window only if nothing is found */
-  const pick = async (type, indian, sort, votes) => {
-    const date = type === "tv" ? "first_air_date" : "primary_release_date";
-    for (const days of [75, 180, 365]) {
-      const d = await get("/discover/" + type, {[date + ".gte"]:ago(days), [date + ".lte"]:ago(10), sort_by:sort, "vote_count.gte":votes,
-        ...(indian && {with_origin_country:"IN"}), ...(type === "tv" && {without_genres:NOT_SERIES})}).catch(() => ({results:[]}));
-      const found = d.results.filter(x => x.backdrop_path && x.poster_path).map(x => ({...x, _kind:type}));
-      if (found.length) return found;
+const STARS = ["Shah Rukh Khan","Salman Khan","Aamir Khan","Ranbir Kapoor","Ranveer Singh","Hrithik Roshan","Akshay Kumar","Ajay Devgn","Deepika Padukone","Alia Bhatt","Kartik Aaryan","Vicky Kaushal"];
+/* main poster: recent popular Hindi films with a big star in a leading role */
+async function starPicks() {
+  const today = Date.now() + 19800000, iso = t => new Date(t).toISOString().slice(0,10);
+  const all = await Promise.all(STARS.map(async name => {
+    const who = (await get("/search/person", {query:name}).catch(() => null))?.results?.[0];
+    if (!who) return [];
+    const c = await get(`/person/${who.id}/movie_credits`).catch(() => null);
+    return (c?.cast || []).filter(m => m.order < 4 && m.original_language === "hi" && m.backdrop_path && m.poster_path && m.vote_count >= 5 && !m.genre_ids.includes(99) && m.release_date && m.release_date <= iso(today))
+      .map(m => ({...m, _kind:"movie", tag:name.toUpperCase()}));
+  }));
+  const films = all.flat(), picks = [], ids = new Set(), stars = new Set();
+  /* newest year first; go further back only to fill 6 slides */
+  for (const days of [365, 730, 1460]) {
+    const from = iso(today - days * 864e5);
+    for (const m of films.filter(f => f.release_date >= from).sort((x,y) => y.popularity - x.popularity)) {
+      if (picks.length < 6 && !ids.has(m.id) && !stars.has(m.tag)) { picks.push(m); ids.add(m.id); stars.add(m.tag); }
     }
-    return [];
-  };
-  const lists = await Promise.all([
-    Promise.all([pick("movie", true, "popularity.desc", 5), pick("tv", true, "popularity.desc", 3)]).then(([a,b]) => a.concat(b).sort((x,y) => y.popularity - x.popularity)),
-    pick("movie", false, "popularity.desc", 50),
-    pick("movie", true, "vote_average.desc", 25),
-    pick("tv", true, "vote_average.desc", 5),
-    Promise.all([pick("tv", false, "popularity.desc", 50), pick("movie", false, "vote_average.desc", 200)]).then(([a,b]) => a.concat(b).sort((x,y) => y.vote_average - x.vote_average))
-  ]);
-  const tags = ["NEW IN INDIA", "GLOBAL HIT", "TOP RATED INDIAN", "INDIAN SERIES", "WORLD'S BEST"];
-  const used = new Set();
-  const picks = lists.map((list, i) => { const m = list.find(x => !used.has(x._kind + x.id)); if (m) used.add(m._kind + m.id); return m && {...m, tag:tags[i]}; }).filter(Boolean);
+  }
+  return picks;
+}
+async function heroSlides(run) {
+  let picks = await starPicks();
+  if (!picks.length) {
+    const d = await get("/discover/movie", {with_original_language:"hi", "primary_release_date.lte":TODAY, "primary_release_date.gte":new Date(Date.now() - 365 * 864e5).toISOString().slice(0,10), sort_by:"popularity.desc"}).catch(() => ({results:[]}));
+    picks = d.results.filter(m => m.backdrop_path && m.poster_path).slice(0,6).map(m => ({...m, _kind:"movie", tag:"LATEST HINDI"}));
+  }
   const full = await Promise.all(picks.map(async p => {
     const d = await get(`/${p._kind}/${p.id}`, extras).catch(() => p);
     return {...d, _kind:p._kind, tag:p.tag, title:d.title || d.name, release_date:d.release_date || d.first_air_date};
@@ -1572,7 +1575,9 @@ function extra(m) {
 }
 const chip = (href, pic, name, sub) => `<div class="pw"><a class="pc" href="${href}"><span class="art">${pic ? `<img src="${tm(pic,"w342")}" alt="">` : ""}</span><b>${esc(name)}</b><small>${esc(sub)}</small></a></div>`;
 const asTitle = x => x.media_type === "tv" || x._kind === "tv" ? {...x, _kind:"tv", title:x.name, release_date:x.first_air_date} : {...x, _kind:"movie"};
+const STAR_ALIAS = {srk:"Shah Rukh Khan", sarukh:"Shah Rukh Khan", sharukh:"Shah Rukh Khan", shahrukh:"Shah Rukh Khan", sarukhkhan:"Shah Rukh Khan", sharukhkhan:"Shah Rukh Khan", shahrukhkhan:"Shah Rukh Khan", salman:"Salman Khan", salmankhan:"Salman Khan", amir:"Aamir Khan", aamir:"Aamir Khan", amirkhan:"Aamir Khan", ranbir:"Ranbir Kapoor", ranveer:"Ranveer Singh", hritik:"Hrithik Roshan", hrithik:"Hrithik Roshan", akshay:"Akshay Kumar", ajay:"Ajay Devgn", deepika:"Deepika Padukone", alia:"Alia Bhatt", kartik:"Kartik Aaryan", vicky:"Vicky Kaushal"};
 async function findAll(t) {
+  t = STAR_ALIAS[t.toLowerCase().replace(/[^a-z]/g, "")] || t;
   const [multi, studios] = await Promise.all([get("/search/multi", {query:t}), get("/search/company", {query:t}).catch(() => ({results:[]}))]);
   const titles = multi.results.filter(x => x.media_type !== "person").map(asTitle), people = multi.results.filter(x => x.media_type === "person"), co = studios.results.slice(0,6);
   const block = (name, h) => h ? `<h4>${esc(name)}</h4>${h}` : "";
@@ -1908,6 +1913,16 @@ html.light .flake{background:#345;box-shadow:none}
     themes.insertAdjacentHTML("afterend", `<p class="me-now">Selected: ${esc(current)}. Swipe for more colours.</p>`);
   };
   if (location.hash === "#list") route();
+})();
+</script>
+<script>
+/* one-tap star search */
+(() => {
+  const box = document.createElement("div");
+  box.style.cssText = "display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none";
+  box.innerHTML = STARS.map(n => `<button type="button" style="flex:none;border:1px solid #ffffff33;border-radius:99px;background:#ffffff12;color:#fff;padding:8px 14px;font-size:13px">${n}</button>`).join("");
+  box.onclick = e => { const b = e.target.closest("button"); if (!b) return; clearTimeout(typing); $("#fq").value = b.textContent; suggest(b.textContent); };
+  $("#fmsg").before(box);
 })();
 </script>
 </body></html>
