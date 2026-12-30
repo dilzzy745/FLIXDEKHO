@@ -165,7 +165,7 @@ const get = async (path, params = {}) => {
   return r.json();
 };
 
-/* Binge server id — first/default ONLY for Indian content */
+/* Binge server id — first/default ONLY for Indian web series */
 const BINGE_ID = 2;
 const INDIAN_LANGS = ["hi","ta","te","ml","kn","bn","mr","pa","gu","ur","or","as","sa","ks","sd","ne"];
 
@@ -181,7 +181,7 @@ const state = {
   rotated: false
 };
 
-/* 5 streams */
+/* 5 streams — Hindi first in array (default for everything except Indian web series) */
 const STREAMS = [
   {
     n: 1, name: "Hindi", sandbox: true,
@@ -282,7 +282,6 @@ async function enterFullscreen() {
   try {
     if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape");
   } catch {}
-  // fallback: rotate iframe on small portrait screens
   if (window.innerHeight > window.innerWidth && window.innerWidth < 768) {
     stage.classList.add("rotated");
     state.rotated = true;
@@ -336,8 +335,8 @@ document.addEventListener("webkitfullscreenchange", () => {
 });
 
 function renderServers() {
-  // Binge first ONLY for Indian content; otherwise natural order
-  const list = state.indian
+  // Indian web series → Binge first; everything else → Hindi first (natural array order)
+  const list = (state.type === "tv" && state.indian)
     ? [...STREAMS].sort((a, b) => (a.n === BINGE_ID ? -1 : b.n === BINGE_ID ? 1 : a.n - b.n))
     : STREAMS;
   $("#servers").innerHTML = list.map(s => `
@@ -450,6 +449,9 @@ async function boot() {
   state.indian = detectIndian(d);
   if (state.type === "tv" && state.indian) {
     state.stream = BINGE_ID;
+    syncUrl();
+  } else {
+    state.stream = 1;
     syncUrl();
   }
 
