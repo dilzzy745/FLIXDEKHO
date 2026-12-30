@@ -718,7 +718,7 @@ applyTheme();
 </script>
 <style>
 .sp.feat{padding:26px 0 20px!important;text-align:left;background:var(--tint,#123)}
-.sp.feat{padding-top:clamp(150px,44vw,330px)!important}.sp.feat .sp-bg{bottom:auto;height:clamp(300px,90vw,620px)}.sp.feat .sp-bg img{opacity:1;object-position:center top}.sp.feat .sp-bg:after{background:linear-gradient(180deg,#0000 35%,color-mix(in srgb,var(--tint) 80%,transparent) 72%,var(--tint))}
+.sp.feat .sp-bg img{opacity:.55}.sp.feat .sp-bg:after{background:linear-gradient(180deg,#0000,var(--tint) 75%,#000a)}
 .sp.feat .shead h2{font:400 clamp(25px,7vw,46px)/1.25 "Knewave",var(--font);text-transform:uppercase;letter-spacing:1px;color:var(--acc);transform:skewX(-6deg);text-shadow:0 2px 0 #5c1800,0 6px 18px #000}
 .sp.feat .shead h2:before{display:none}
 .sp.feat .shead+p{margin:-6px 0 14px;font-size:10px;letter-spacing:4px;text-transform:uppercase;font-weight:600;color:#ffffffb0}
@@ -1039,7 +1039,7 @@ const searchBanner = name => async () => {
   return banner4(name, [hit.id], [])();
 };
 /* featured collection blocks and first-episode rows: new theme or page each time */
-const THEMES_F = [["Bollywood Wonderland","","var(--bg)"],["Superhero Universe","superhero","#3b1d6e"],["Heist Night","heist","#6b1d1d"],["Lost in Space","space","#10245c"],["Haunted Hours","haunted house","#14331f"],["True Stories","based on true story","#5a3a12"],["Friends Forever","friendship","#6b2348"],["Time Travel","time travel","#123f4a"]];
+const THEMES_F = [["Bollywood Wonderland","","#0f4c5c"],["Superhero Universe","superhero","#3b1d6e"],["Heist Night","heist","#6b1d1d"],["Lost in Space","space","#10245c"],["Haunted Hours","haunted house","#14331f"],["True Stories","based on true story","#5a3a12"],["Friends Forever","friendship","#6b2348"],["Time Travel","time travel","#123f4a"]];
 function featured(i) {
   return async () => {
     const [title, word, tint] = THEMES_F[i % THEMES_F.length];
@@ -1793,4 +1793,25 @@ html.light .flake{background:#345;box-shadow:none}
 .md-loaded,.md-loaded .pc{animation:none!important}
 </style>
 <script>["load","error"].forEach(type => document.addEventListener(type, e => { if (e.target.tagName === "IMG") e.target.classList.add("in"); }, true));</script>
+<style>
+/* streaming-app style headings: clean bold white, no accent bar */
+.shead h2,.sp .shead h2,.sp.feat .shead h2,.mvp h3,.more h2{font:700 clamp(18px,4.8vw,24px)/1.25 "Inter",var(--font)!important;letter-spacing:-.02em;text-transform:none;color:#fff;transform:none;text-shadow:none}
+.shead h2:before,.mvp h3:before{display:none!important}
+/* placeholders take turns: one fades out while its neighbour fades in */
+.md-skel-poster,.md-skel-line,.md-hero-skel,.sk i,.sk u,.skhero,.ep-skeleton i,.ep-skeleton span{background:color-mix(in srgb,#fff 8%,var(--bg,#000))!important;animation:turns 1s ease-in-out infinite alternate!important}
+.md-skel-card:nth-child(even) *,.spc:nth-child(even) *,.sk>div:nth-child(even) *,.ep-skeleton:nth-child(even) *,i.md-skel-poster:nth-child(even){animation-delay:-1s!important}
+@keyframes turns{from{opacity:1}to{opacity:.3}}
+/* real content then fades in, card after card */
+.md-loaded{animation:arrive .45s ease both!important}
+@keyframes arrive{from{opacity:0}to{opacity:1}}
+.pw:nth-child(2) .art img,.pc:nth-child(2) .art img{transition-delay:.12s!important}
+.pw:nth-child(3) .art img,.pc:nth-child(3) .art img{transition-delay:.24s!important}
+.pw:nth-child(n+4) .art img,.pc:nth-child(n+4) .art img{transition-delay:.32s!important}
+@media(prefers-reduced-motion:reduce){.md-skel-poster,.md-skel-line,.md-hero-skel,.sk i,.sk u{animation:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700&display=swap" rel="stylesheet">
+<style>
+.sp.feat .shead h2{font:800 clamp(28px,8vw,48px)/1.05 "Inter",var(--font)!important;text-transform:uppercase;letter-spacing:-.01em;max-width:9em;color:#fff;text-shadow:0 2px 14px #000a!important}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&display=swap" rel="stylesheet">
 </body></html>
