@@ -343,13 +343,19 @@ document.addEventListener("webkitfullscreenchange", () => {
 });
 
 function renderServers() {
-  // Indian WEB SERIES → Vidrift first, then the rest
-  // Indian MOVIES / everything else → natural order (Hindi first, Vidrift stays 5th)
+  // Indian WEB SERIES → Vidrift first, then rest in natural order
+  // Indian MOVIES → Hindi first, Vidrift second, then rest in natural order
+  // Non-Indian → natural order (Hindi first)
   let list = STREAMS;
   if (state.type === "tv" && state.indian) {
     const vidrift = STREAMS.find(s => s.n === VIDRIFT_ID);
     const rest = STREAMS.filter(s => s.n !== VIDRIFT_ID);
     list = [vidrift, ...rest];
+  } else if (state.type === "movie" && state.indian) {
+    const hindi = STREAMS.find(s => s.n === 1);
+    const vidrift = STREAMS.find(s => s.n === VIDRIFT_ID);
+    const rest = STREAMS.filter(s => s.n !== 1 && s.n !== VIDRIFT_ID);
+    list = [hindi, vidrift, ...rest];
   }
   $("#servers").innerHTML = list.map(s => `
     <button class="srv ${s.n === state.stream ? "on" : ""}" data-n="${s.n}" type="button">
