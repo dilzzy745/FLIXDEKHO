@@ -183,6 +183,23 @@ const state = {
 
 /* 5 streams — Hindi first in array (default for everything except Indian web series) */
 /* 6 streams — Hindi first in array (default for everything except Indian web series) */
+/* Binge server id — no longer forced for Indian web series; Stream 5 is used instead */
+const INDIAN_DEFAULT_ID = 5;
+const INDIAN_LANGS = ["hi","ta","te","ml","kn","bn","mr","pa","gu","ur","or","as","sa","ks","sd","ne"];
+
+const state = {
+  type: q.get("type") === "tv" ? "tv" : "movie",
+  id: Number(q.get("id") || 0),
+  season: Number(q.get("season") || 1),
+  episode: Number(q.get("episode") || 1),
+  stream: Math.min(6, Math.max(1, Number(q.get("stream") || 1))),
+  data: null,
+  imdb: "",
+  indian: false,
+  rotated: false
+};
+
+/* 6 streams — Hindi first in array (default for everything except Indian web series) */
 const STREAMS = [
   {
     n: 1, name: "Hindi", sandbox: true,
@@ -199,26 +216,26 @@ const STREAMS = [
         : `https://bingeapi.st/embed/movie/${id}`
   },
   {
-    n: 3, name: "Stream 3", sandbox: true,
+    n: 3, name: "Screenscape", sandbox: true,
     url: ({ type, id, season, episode }) =>
       `https://web.screenscape.fun/embed?tmdb=${id}&type=${type === "tv" ? "tv" : "movie"}&s=${season}&e=${episode}&autoplay=true`
   },
   {
-    n: 4, name: "Stream 4", sandbox: true,
+    n: 4, name: "Nxsha", sandbox: true,
     url: ({ type, id, season, episode }) =>
       type === "tv"
         ? `https://nxsha.space/embed/tv/${id}?color=netflix`
         : `https://nxsha.space/embed/movie/${id}?color=netflix`
   },
   {
-    n: 5, name: "Stream 5", sandbox: false,
+    n: 5, name: "Vidrift", sandbox: false,
     url: ({ type, id, season, episode }) =>
       type === "tv"
         ? `https://embed.vidrift.net/embed/tv/${id}/${season}/${episode}`
         : `https://embed.vidrift.net/embed/movie/${id}`
   },
   {
-    n: 6, name: "Stream 6", sandbox: false,
+    n: 6, name: "Vidstuck", sandbox: false,
     url: ({ type, id, season, episode }) =>
       type === "tv"
         ? `https://vidstuck.cc/embed/tv/${id}/${season}/${episode}?color=e50914&autoplay=false&back=false&progress=28`
