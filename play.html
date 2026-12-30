@@ -165,7 +165,7 @@ const get = async (path, params = {}) => {
   return r.json();
 };
 
-/* Default server for Indian web series: Vidrift (stream 5) */
+/* Default server for Indian content: Vidrift (stream 5) */
 const INDIAN_DEFAULT_ID = 5;
 const INDIAN_LANGS = ["hi","ta","te","ml","kn","bn","mr","pa","gu","ur","or","as","sa","ks","sd","ne"];
 
@@ -181,7 +181,7 @@ const state = {
   rotated: false
 };
 
-/* 6 streams — Hindi first in array (default for everything except Indian web series) */
+/* 6 streams — Hindi first in array (default for everything except Indian content) */
 const STREAMS = [
   {
     n: 1, name: "Hindi", sandbox: true,
@@ -343,11 +343,13 @@ document.addEventListener("webkitfullscreenchange", () => {
 });
 
 function renderServers() {
-  // Indian web series → Vidrift (stream 5) first, rest in natural order
-  const list = (state.type === "tv" && state.indian)
-    ? [...STREAMS].sort((a, b) =>
-        a.n === INDIAN_DEFAULT_ID ? -1 : b.n === INDIAN_DEFAULT_ID ? 1 : a.n - b.n)
-    : STREAMS;
+  // Indian content (movies + web series) → Vidrift first, then rest in natural order
+  let list = STREAMS;
+  if (state.indian) {
+    const vidrift = STREAMS.find(s => s.n === INDIAN_DEFAULT_ID);
+    const rest = STREAMS.filter(s => s.n !== INDIAN_DEFAULT_ID);
+    list = [vidrift, ...rest];
+  }
   $("#servers").innerHTML = list.map(s => `
     <button class="srv ${s.n === state.stream ? "on" : ""}" data-n="${s.n}" type="button">
       <span class="dot"></span><span>${esc(s.name)}</span>
@@ -456,7 +458,7 @@ async function boot() {
   if (!state.imdb) { try { state.imdb = (await get(`/${state.type}/${state.id}/external_ids`)).imdb_id || ""; } catch {} }
 
   state.indian = detectIndian(d);
-  if (state.type === "tv" && state.indian) {
+  if (state.indian) {
     state.stream = INDIAN_DEFAULT_ID;
     syncUrl();
   } else {
