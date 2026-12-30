@@ -808,12 +808,12 @@ const saveBtn = m => { const has = read("list").some(x => x.id === m.id); return
 const known = {};
 function toggle(b, id) {
   const a = read("list"), has = a.some(x => x.id === id), m = known[id];
-  write("list", has ? a.filter(x => x.id !== id) : [...a, {id, title:m.title, poster_path:m.poster_path, backdrop_path:m.backdrop_path, vote_average:m.vote_average}]);
+  write("list", has ? a.filter(x => x.id !== id) : [...a, {id, _kind:m._kind, title:m.title, poster_path:m.poster_path, backdrop_path:m.backdrop_path, vote_average:m.vote_average}]);
   b.textContent = has ? "+" : "✓"; b.setAttribute("aria-label", has ? "Add to my list" : "Remove from my list");
 }
 const titleArt = m => { const l = m.images?.logos?.find(x => x.file_path.endsWith(".png")); return l ? `<h1 class="teams" style="--k:1"><img class="tlogo" src="${tm(l.file_path,"w500")}" alt="${esc(m.title)}"></h1>` : `<h1 class="teams" style="--k:1">${esc(m.title)}</h1>`; };
 const extras = {append_to_response:"videos,images", include_image_language:"en,hi,null"};
-const slideHtml = (m, label, action) => `<article class="slide" data-t="live" data-trailer="${esc(m.videos?.results.find(v => v.site === "YouTube" && v.type === "Trailer")?.key || "")}"><picture><source media="(orientation:landscape), (min-width:768px)" srcset="${tm(m.backdrop_path,"w1280")}"><img class="poster" src="${tm(m.poster_path,"w780")}" alt="${esc(m.title)}"></picture><div class="shade"></div><div class="info"><span class="tag" style="--k:0"><i></i>TRENDING</span>${titleArt(m)}<p class="series" style="--k:2">${esc(m.release_date?.slice(0,4))}</p><p class="status" style="--k:3">★ ${Number(m.vote_average).toFixed(1)} / 10</p><p class="desc">${esc(m.overview)}</p><div class="acts" style="--k:4"><button class="watch" onclick="${action}">${play}${label}</button>${saveBtn(m)}</div></div></article>`;
+const slideHtml = (m, label, action, tag="TRENDING") => `<article class="slide" data-t="live" data-trailer="${esc(m.videos?.results.find(v => v.site === "YouTube" && v.type === "Trailer")?.key || "")}"><picture><source media="(orientation:landscape), (min-width:768px)" srcset="${tm(m.backdrop_path,"w1280")}"><img class="poster" src="${tm(m.poster_path,"w780")}" alt="${esc(m.title)}"></picture><div class="shade"></div><div class="info"><span class="tag" style="--k:0"><i></i>${tag}</span>${titleArt(m)}<p class="series" style="--k:2">${esc(m.release_date?.slice(0,4))}</p><p class="status" style="--k:3">★ ${Number(m.vote_average).toFixed(1)} / 10</p><p class="desc">${esc(m.overview)}</p><div class="acts" style="--k:4"><button class="watch" onclick="${action}">${play}${label}</button>${saveBtn(m)}</div></div></article>`;
 const arrow = (cls, d) => `<button class="arrow ${cls}" aria-label="${cls}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="${d}"/></svg></button>`;
 const arrows = arrow("prev","m15 5-7 7 7 7") + arrow("next","m9 5 7 7-7 7");
 function carousel() {
@@ -1177,6 +1177,44 @@ async function filled(first, id, map = x => x) {
   for (const m of first) { if (out.length >= 14) break; if (!out.some(x => href(x) === href(m))) out.push(m); }
   return out.slice(0, 24);
 }
+/* main poster slider: five picks in a fixed order */
+async function heroSlides(run) {
+  const ago = days => new Date(Date.now() + 19800000 - days * 864e5).toISOString().slice(0,10);
+  const NOT_SERIES = "16,10762,10763,10764,10766,10767"; /* kids, animation, news, reality, soap, talk */
+  /* released at least 10 days ago; widen the window only if nothing is found */
+  const pick = async (type, indian, sort, votes) => {
+    const date = type === "tv" ? "first_air_date" : "primary_release_date";
+    for (const days of [75, 180, 365]) {
+      const d = await get("/discover/" + type, {[date + ".gte"]:ago(days), [date + ".lte"]:ago(10), sort_by:sort, "vote_count.gte":votes,
+        ...(indian && {with_origin_country:"IN"}), ...(type === "tv" && {without_genres:NOT_SERIES})}).catch(() => ({results:[]}));
+      const found = d.results.filter(x => x.backdrop_path && x.poster_path).map(x => ({...x, _kind:type}));
+      if (found.length) return found;
+    }
+    return [];
+  };
+  const lists = await Promise.all([
+    Promise.all([pick("movie", true, "popularity.desc", 5), pick("tv", true, "popularity.desc", 3)]).then(([a,b]) => a.concat(b).sort((x,y) => y.popularity - x.popularity)),
+    pick("movie", false, "popularity.desc", 50),
+    pick("movie", true, "vote_average.desc", 25),
+    pick("tv", true, "vote_average.desc", 5),
+    Promise.all([pick("tv", false, "popularity.desc", 50), pick("movie", false, "vote_average.desc", 200)]).then(([a,b]) => a.concat(b).sort((x,y) => y.vote_average - x.vote_average))
+  ]);
+  const tags = ["NEW IN INDIA", "GLOBAL HIT", "TOP RATED INDIAN", "INDIAN SERIES", "WORLD'S BEST"];
+  const used = new Set();
+  const picks = lists.map((list, i) => { const m = list.find(x => !used.has(x._kind + x.id)); if (m) used.add(m._kind + m.id); return m && {...m, tag:tags[i]}; }).filter(Boolean);
+  const full = await Promise.all(picks.map(async p => {
+    const d = await get(`/${p._kind}/${p.id}`, extras).catch(() => p);
+    return {...d, _kind:p._kind, tag:p.tag, title:d.title || d.name, release_date:d.release_date || d.first_air_date};
+  }));
+  const hero = document.querySelector(".md-hero-skel");
+  if (run !== page || !hero) return;
+  if (!full.length) return hero.remove();
+  full.forEach(m => known[m.id] = m);
+  const wrap = document.createElement("div");
+  wrap.innerHTML = banner(full.map(m => slideHtml(m, "Play Now", `location.href='${m._kind === "tv" ? "#tv/" + Number(m.id) : "movie.html?id=" + Number(m.id)}'`, m.tag)).join(""));
+  hero.replaceWith(wrap.firstElementChild);
+  carousel();
+}
 async function home(run) {
   shown.clear();
   const specs = [
@@ -1191,6 +1229,7 @@ async function home(run) {
   $("#app").innerHTML = heroSkeleton() + specs.map(([id,title])=>sectionSkeleton(title,id)).join("");
   weave();
   SPOTS.slice(0, 2).forEach(load_ => load_().catch(() => {}));
+  heroSlides(run).catch(() => {});
   const tasks = specs.map(async ([id,title,fetcher]) => {
     try {
       const data = await fetcher();
@@ -1198,19 +1237,6 @@ async function home(run) {
       let items = data.results || [];
       if (id === "top") items = items.filter(x=>x.media_type!=="person").map(x=>x.media_type==="tv"?({...x,_kind:"tv",title:x.name,release_date:x.first_air_date}):({...x,_kind:"movie"}));
       if (id === "series" || id === "indianseries") items = items.map(x=>({...x,_kind:"tv",title:x.name,release_date:x.first_air_date}));
-      if (id === "top") {
-        const featured = items.filter(m=>m._kind!=="tv" && m.backdrop_path && m.poster_path).slice(0,6);
-        const full = await Promise.all(featured.map(m=>get("/movie/"+m.id,extras).catch(()=>m)));
-        if (run !== page) return;
-        full.forEach(m=>known[m.id]=m);
-        const hero = document.querySelector(".md-hero-skel");
-        if (hero) {
-          const wrap = document.createElement("div");
-          wrap.innerHTML = banner(full.map(m=>slideHtml(m,"Play Now",`location.href='movie.html?id=${Number(m.id)}'`)).join(""));
-          hero.classList.add("leaving");
-          setTimeout(()=>{ if(run===page && hero.isConnected){ hero.replaceWith(wrap.firstElementChild); carousel(); } },220);
-        }
-      }
       if (run !== page) return;
       const ranked = id === "top";
       const list = ranked ? items.slice(0, 10).filter(m => shown.add(href(m))) : await filled(items, id, id === "series" || id === "indianseries" ? x => ({...x,_kind:"tv",title:x.name,release_date:x.first_air_date}) : x => x);
