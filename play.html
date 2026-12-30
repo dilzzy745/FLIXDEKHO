@@ -55,11 +55,19 @@ main{max-width:1200px;margin:auto;padding:0 0 60px;display:flex;flex-direction:c
 .fs-btn:active{transform:translateY(0)}
 .fs-btn svg{width:16px;height:16px}
 
-/* ---------- true fullscreen on the IFRAME only ---------- */
-/* When active, the iframe is fixed full-viewport; page behind is untouched */
+/* ---------- FULLSCREEN + 90° ROTATE on the IFRAME only ---------- */
 body.fs-active{overflow:hidden}
 body.fs-active .stage iframe{
-  position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;background:#000;
+  position:fixed;
+  top:50%;
+  left:50%;
+  width:100vh;
+  height:100vw;
+  transform:translate(-50%,-50%) rotate(90deg);
+  transform-origin:center center;
+  z-index:9999;
+  background:#000;
+  border:0;
 }
 
 .wrap{padding:0 clamp(14px,4vw,28px);display:flex;flex-direction:column;gap:20px;position:relative;z-index:5;min-width:0;width:100%}
@@ -259,62 +267,15 @@ function play() {
   }
 }
 
-/* ---------- TRUE fullscreen: only the iframe fills the screen ---------- */
+/* ---------- FULLSCREEN + 90° ROTATE on iframe only ---------- */
 let fsOn = false;
 
-function enterFullscreen() {
-  const iframe = document.getElementById("matchPlayer");
-  const stage = document.querySelector(".stage");
-  if (!iframe) return;
-  const isPortrait = window.matchMedia("(orientation: portrait)").matches;
-  const isTouch = window.matchMedia("(pointer: coarse)").matches;
-
-  // First try the native Fullscreen API on the iframe
-  if (iframe.requestFullscreen) {
-    iframe.requestFullscreen().catch(() => fallbackFullscreen(iframe, isPortrait, isTouch));
-  } else if (iframe.webkitRequestFullscreen) {
-    iframe.webkitRequestFullscreen();
-  } else {
-    fallbackFullscreen(iframe, isPortrait, isTouch);
-  }
-  fsOn = true;
-  updateFsButton(true);
-}
-
-function exitFullscreen() {
-  if (document.fullscreenElement && document.exitFullscreen) {
-    document.exitFullscreen().catch(() => {});
-  } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
-    document.webkitExitFullscreen();
-  }
-  document.body.classList.remove("fs-active");
-  const iframe = document.getElementById("matchPlayer");
-  if (iframe) {
-    iframe.style.removeProperty("position");
-    iframe.style.removeProperty("inset");
-    iframe.style.removeProperty("width");
-    iframe.style.removeProperty("height");
-    iframe.style.removeProperty("transform");
-    iframe.style.removeProperty("z-index");
-  }
-  fsOn = false;
-  updateFsButton(false);
-}
-
-/* Fallback: CSS fullscreen on iframe only (no page rotation, no fullscreen API) */
-function fallbackFullscreen(iframe, isPortrait, isTouch) {
-  document.body.classList.add("fs-active");
-  // On portrait phones: rotate ONLY the iframe to landscape
-  if (isPortrait && isTouch) {
-    iframe.style.transform = "rotate(90deg)";
-    iframe.style.transformOrigin = "center center";
-    // swapped dimensions so the rotated iframe covers viewport
-    iframe.style.width = "100vh";
-    iframe.style.height = "100vw";
-    iframe.style.top = "50%";
-    iframe.style.left = "50%";
-    iframe.style.transform = "translate(-50%,-50%) rotate(90deg)";
-  }
+function toggleFullscreen() {
+  fsOn = !fsOn;
+  document.body.classList.toggle("fs-active", fsOn);
+  updateFsButton(fsOn);
+  // lock scroll only while fullscreen
+  document.documentElement.style.overflow = fsOn ? "hidden" : "";
 }
 
 function updateFsButton(on) {
@@ -325,25 +286,9 @@ function updateFsButton(on) {
   btn.setAttribute("aria-label", on ? "Exit fullscreen" : "Fullscreen");
 }
 
-document.getElementById("fsBtn").addEventListener("click", () => {
-  if (fsOn) exitFullscreen();
-  else enterFullscreen();
-});
-
-/* Keep state in sync when user exits native fullscreen (Esc / gesture) */
-["fullscreenchange", "webkitfullscreenchange"].forEach(ev => {
-  document.addEventListener(ev, () => {
-    const active = document.fullscreenElement || document.webkitFullscreenElement;
-    if (!active && fsOn) {
-      fsOn = false;
-      updateFsButton(false);
-      document.body.classList.remove("fs-active");
-    }
-  });
-});
-
+document.getElementById("fsBtn").addEventListener("click", toggleFullscreen);
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && fsOn) exitFullscreen();
+  if (e.key === "Escape" && fsOn) toggleFullscreen();
 });
 
 function renderServers() {
