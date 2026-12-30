@@ -1801,4 +1801,21 @@ html.light .flake{background:#345;box-shadow:none}
 .md-loaded,.md-loaded .pc{animation:none!important}
 </style>
 <script>["load","error"].forEach(type => document.addEventListener(type, e => { if (e.target.tagName === "IMG") e.target.classList.add("in"); }, true));</script>
+<style>
+/* streaming-app style headings: clean bold white, no accent bar */
+.shead h2,.sp .shead h2,.sp.feat .shead h2,.mvp h3,.more h2{font:700 clamp(18px,4.8vw,24px)/1.25 "Inter",var(--font)!important;letter-spacing:-.02em;text-transform:none;color:#fff;transform:none;text-shadow:none}
+.shead h2:before,.mvp h3:before{display:none!important}
+/* placeholders take turns: one fades out while its neighbour fades in */
+.md-skel-poster,.md-skel-line,.md-hero-skel,.sk i,.sk u,.skhero,.ep-skeleton i,.ep-skeleton span{background:color-mix(in srgb,#fff 8%,var(--bg,#000))!important;animation:turns 1s ease-in-out infinite alternate!important}
+.md-skel-card:nth-child(even) *,.spc:nth-child(even) *,.sk>div:nth-child(even) *,.ep-skeleton:nth-child(even) *,i.md-skel-poster:nth-child(even){animation-delay:-1s!important}
+@keyframes turns{from{opacity:1}to{opacity:.3}}
+/* real content then fades in, card after card */
+.md-loaded{animation:arrive .45s ease both!important}
+@keyframes arrive{from{opacity:0}to{opacity:1}}
+.pw:nth-child(2) .art img,.pc:nth-child(2) .art img{transition-delay:.12s!important}
+.pw:nth-child(3) .art img,.pc:nth-child(3) .art img{transition-delay:.24s!important}
+.pw:nth-child(n+4) .art img,.pc:nth-child(n+4) .art img{transition-delay:.32s!important}
+@media(prefers-reduced-motion:reduce){.md-skel-poster,.md-skel-line,.md-hero-skel,.sk i,.sk u{animation:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700&display=swap" rel="stylesheet">
 </body></html>
