@@ -187,7 +187,7 @@ const STREAMS = [
     n: 1, name: "Hindi", sandbox: true,
     url: ({ type, id, season, episode }) =>
       type === "tv"
-        ? `https://rozgarlelo.modiplay.xyz/embed/tmdb/tv?id=${id}&season=${season}&episode=${episode}`
+        ? `https://rozgarlelo.modiplay.xyz/embed/tmdb/tv?id=${id}&s=${season}&e=${episode}`
         : `https://rozgarlelo.modiplay.xyz/embed/tmdb/movie?id=${id}`
   },
   {
@@ -272,7 +272,7 @@ function play() {
   }
 }
 
-/* ---------- fullscreen + landscape rotation (YOUR concept) ---------- */
+/* ---------- fullscreen + landscape rotation (your concept) ---------- */
 async function enterFullscreen() {
   const stage = $("#stage");
   try {
