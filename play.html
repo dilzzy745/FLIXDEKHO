@@ -165,25 +165,7 @@ const get = async (path, params = {}) => {
   return r.json();
 };
 
-/* Binge server id — first/default ONLY for Indian web series */
-const BINGE_ID = 2;
-const INDIAN_LANGS = ["hi","ta","te","ml","kn","bn","mr","pa","gu","ur","or","as","sa","ks","sd","ne"];
-
-const state = {
-  type: q.get("type") === "tv" ? "tv" : "movie",
-  id: Number(q.get("id") || 0),
-  season: Number(q.get("season") || 1),
-  episode: Number(q.get("episode") || 1),
-  stream: Math.min(5, Math.max(1, Number(q.get("stream") || 1))),
-  data: null,
-  imdb: "",
-  indian: false,
-  rotated: false
-};
-
-/* 5 streams — Hindi first in array (default for everything except Indian web series) */
-/* 6 streams — Hindi first in array (default for everything except Indian web series) */
-/* Binge server id — no longer forced for Indian web series; Stream 5 is used instead */
+/* Default server for Indian web series: Vidrift (stream 5) */
 const INDIAN_DEFAULT_ID = 5;
 const INDIAN_LANGS = ["hi","ta","te","ml","kn","bn","mr","pa","gu","ur","or","as","sa","ks","sd","ne"];
 
@@ -361,9 +343,10 @@ document.addEventListener("webkitfullscreenchange", () => {
 });
 
 function renderServers() {
-  // Indian web series → Binge first; everything else → Hindi first (natural array order)
+  // Indian web series → Vidrift (stream 5) first, rest in natural order
   const list = (state.type === "tv" && state.indian)
-    ? [...STREAMS].sort((a, b) => (a.n === BINGE_ID ? -1 : b.n === BINGE_ID ? 1 : a.n - b.n))
+    ? [...STREAMS].sort((a, b) =>
+        a.n === INDIAN_DEFAULT_ID ? -1 : b.n === INDIAN_DEFAULT_ID ? 1 : a.n - b.n)
     : STREAMS;
   $("#servers").innerHTML = list.map(s => `
     <button class="srv ${s.n === state.stream ? "on" : ""}" data-n="${s.n}" type="button">
@@ -417,7 +400,7 @@ function epHref(season, episode) {
   u.set("id", String(state.id));
   u.set("season", String(season));
   u.set("episode", String(episode));
-  u.set("stream", String(state.indian ? BINGE_ID : state.stream));
+  u.set("stream", String(state.indian ? INDIAN_DEFAULT_ID : state.stream));
   return "play.html?" + u.toString();
 }
 
@@ -474,7 +457,7 @@ async function boot() {
 
   state.indian = detectIndian(d);
   if (state.type === "tv" && state.indian) {
-    state.stream = BINGE_ID;
+    state.stream = INDIAN_DEFAULT_ID;
     syncUrl();
   } else {
     state.stream = 1;
@@ -502,7 +485,7 @@ async function boot() {
       document.getElementById("seasonSel").onchange = e => {
         state.season = Number(e.target.value);
         state.episode = 1;
-        if (state.indian) state.stream = BINGE_ID;
+        if (state.indian) state.stream = INDIAN_DEFAULT_ID;
         syncUrl();
         renderServers();
         play();
