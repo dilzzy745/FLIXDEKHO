@@ -1178,7 +1178,6 @@ async function filled(first, id, map = x => x) {
   return out.slice(0, 24);
 }
 /* main poster slider: five picks in a fixed order */
-const STARS = ["Shah Rukh Khan","Salman Khan","Aamir Khan","Ranbir Kapoor","Ranveer Singh","Hrithik Roshan","Akshay Kumar","Ajay Devgn","Deepika Padukone","Alia Bhatt","Kartik Aaryan","Vicky Kaushal"];
 /* main poster order: India 1, Global 1, Latest release, India 2, Global 2 */
 async function heroSlides(run) {
   const from = new Date(Date.now() - 180 * 864e5).toISOString().slice(0,10);
@@ -1189,11 +1188,15 @@ async function heroSlides(run) {
     list("/discover/movie", {...SECTIONS.latest[2], "primary_release_date.gte":from})
   ]);
   const used = new Set();
-  const full = [[india,"POPULAR IN INDIA"], [world,"POPULAR GLOBALLY"], [latest,"LATEST RELEASE"], [india,"POPULAR IN INDIA"], [world,"POPULAR GLOBALLY"]].map(([l, tag]) => {
+  const picks = [[india,"POPULAR IN INDIA"], [world,"POPULAR GLOBALLY"], [latest,"LATEST RELEASE"], [india,"POPULAR IN INDIA"], [world,"POPULAR GLOBALLY"]].map(([l, tag]) => {
     const m = l.find(x => !used.has(x.id));
     if (m) used.add(m.id);
     return m && {...m, tag};
   }).filter(Boolean);
+  const full = await Promise.all(picks.map(async p => {
+    const d = await get(`/${p._kind}/${p.id}`, extras).catch(() => p);
+    return {...d, _kind:p._kind, tag:p.tag, title:d.title || d.name, release_date:d.release_date || d.first_air_date};
+  }));
   const hero = document.querySelector(".md-hero-skel");
   if (run !== page || !hero) return;
   if (!full.length) return hero.remove();
@@ -1202,13 +1205,6 @@ async function heroSlides(run) {
   wrap.innerHTML = banner(full.map(m => slideHtml(m, "Play Now", `location.href='${m._kind === "tv" ? "#tv/" + Number(m.id) : "movie.html?id=" + Number(m.id)}'`, m.tag)).join(""));
   hero.replaceWith(wrap.firstElementChild);
   carousel();
-  /* trailers load after the posters are on screen */
-  const slides = [...document.querySelectorAll(".hero .slide")];
-  full.forEach(async (m, n) => {
-    const d = await get(`/movie/${m.id}`, extras).catch(() => null);
-    const key = d?.videos?.results.find(v => v.site === "YouTube" && v.type === "Trailer")?.key;
-    if (key && slides[n]) slides[n].dataset.trailer = key;
-  });
 }
 async function home(run) {
   shown.clear();
@@ -1905,16 +1901,6 @@ html.light .flake{background:#345;box-shadow:none}
     themes.insertAdjacentHTML("afterend", `<p class="me-now">Selected: ${esc(current)}. Swipe for more colours.</p>`);
   };
   if (location.hash === "#list") route();
-})();
-</script>
-<script>
-/* one-tap star search */
-(() => {
-  const box = document.createElement("div");
-  box.style.cssText = "display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none";
-  box.innerHTML = STARS.map(n => `<button type="button" style="flex:none;border:1px solid #ffffff33;border-radius:99px;background:#ffffff12;color:#fff;padding:8px 14px;font-size:13px">${n}</button>`).join("");
-  box.onclick = e => { const b = e.target.closest("button"); if (!b) return; clearTimeout(typing); $("#fq").value = b.textContent; suggest(b.textContent); };
-  $("#fmsg").before(box);
 })();
 </script>
 </body></html>
