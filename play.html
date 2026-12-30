@@ -137,12 +137,23 @@ const get = async (path, params = {}) => {
   return r.json();
 };
 
+/* Binge server id — always first/default for web series (type=tv) */
+const BINGE_ID = 2;
+
 const state = {
   type: q.get("type") === "tv" ? "tv" : "movie",
   id: Number(q.get("id") || 0),
   season: Number(q.get("season") || 1),
   episode: Number(q.get("episode") || 1),
-  stream: Math.min(5, Math.max(1, Number(q.get("stream") || 1))),
+  stream: (() => {
+    const type = q.get("type") === "tv" ? "tv" : "movie";
+    if (type === "tv") {
+      // Indian web series: ALWAYS start with Binge
+      return BINGE_ID;
+    }
+    const param = q.get("stream");
+    return Math.min(5, Math.max(1, Number(param || 1)));
+  })(),
   data: null,
   imdb: ""
 };
@@ -157,7 +168,7 @@ const STREAMS = [
         : `https://rozgarlelo.modiplay.xyz/embed/tmdb/movie?id=${id}`
   },
   {
-    n: 2, name: "Multi", sandbox: true,
+    n: 2, name: "Binge", sandbox: true,
     url: ({ type, id, season, episode }) =>
       type === "tv"
         ? `https://bingeapi.st/embed/tv/${id}/${season}/${episode}`
@@ -207,30 +218,20 @@ function play() {
   });
   const title = state.data?.title || state.data?.name || "Player";
   const stage = document.querySelector(".stage");
+  const iframeAttrs = `allowfullscreen allow="encrypted-media; fullscreen; autoplay" loading="eager" title="${esc(title)}"`;
   if (s.sandbox) {
-    stage.innerHTML = `<iframe
-      id="matchPlayer"
-      src="${esc(src)}"
-      allowfullscreen
-      allow="encrypted-media; fullscreen; autoplay"
-      loading="eager"
-      title="${esc(title)}"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
-    ></iframe>`;
+    stage.innerHTML = `<iframe id="matchPlayer" src="${esc(src)}" ${iframeAttrs} sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"></iframe>`;
   } else {
-    stage.innerHTML = `<iframe
-      id="matchPlayer"
-      src="${esc(src)}"
-      allowfullscreen
-      allow="encrypted-media; fullscreen; autoplay"
-      loading="eager"
-      title="${esc(title)}"
-    ></iframe>`;
+    stage.innerHTML = `<iframe id="matchPlayer" src="${esc(src)}" ${iframeAttrs}></iframe>`;
   }
 }
 
 function renderServers() {
-  $("#servers").innerHTML = STREAMS.map(s => `
+  // For web series, Binge always appears first in the grid
+  const list = state.type === "tv"
+    ? [...STREAMS].sort((a, b) => (a.n === BINGE_ID ? -1 : b.n === BINGE_ID ? 1 : a.n - b.n))
+    : STREAMS;
+  $("#servers").innerHTML = list.map(s => `
     <button class="srv ${s.n === state.stream ? "on" : ""}" data-n="${s.n}" type="button">
       <span class="dot"></span><span>${esc(s.name)}</span>
     </button>`).join("");
@@ -282,7 +283,8 @@ function epHref(season, episode) {
   u.set("id", String(state.id));
   u.set("season", String(season));
   u.set("episode", String(episode));
-  u.set("stream", String(state.stream));
+  // For web series always carry Binge stream in episode links
+  u.set("stream", String(BINGE_ID));
   return "play.html?" + u.toString();
 }
 
@@ -358,7 +360,9 @@ async function boot() {
       document.getElementById("seasonSel").onchange = e => {
         state.season = Number(e.target.value);
         state.episode = 1;
+        state.stream = BINGE_ID; // web series: reset to Binge
         syncUrl();
+        renderServers();
         play();
         loadEpisodes(state.season);
       };
