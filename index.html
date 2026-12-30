@@ -1178,21 +1178,30 @@ async function filled(first, id, map = x => x) {
   return out.slice(0, 24);
 }
 /* main poster slider: five picks in a fixed order */
-/* main poster order: India 1, Global 1, Latest release, India 2, Global 2 */
 async function heroSlides(run) {
-  const from = new Date(Date.now() - 180 * 864e5).toISOString().slice(0,10);
-  const list = async (path, q) => ((await get(path, q).catch(() => null))?.results || []).filter(m => m.backdrop_path && m.poster_path).map(m => ({...m, _kind:"movie"}));
-  const [india, world, latest] = await Promise.all([
-    list("/discover/movie", {with_origin_country:"IN", "primary_release_date.gte":from, "primary_release_date.lte":TODAY, sort_by:"popularity.desc"}),
-    list("/trending/movie/week"),
-    list("/discover/movie", {...SECTIONS.latest[2], "primary_release_date.gte":from})
+  const ago = days => new Date(Date.now() + 19800000 - days * 864e5).toISOString().slice(0,10);
+  const NOT_SERIES = "16,10762,10763,10764,10766,10767"; /* kids, animation, news, reality, soap, talk */
+  /* released at least 10 days ago; widen the window only if nothing is found */
+  const pick = async (type, indian, sort, votes) => {
+    const date = type === "tv" ? "first_air_date" : "primary_release_date";
+    for (const days of [75, 180, 365]) {
+      const d = await get("/discover/" + type, {[date + ".gte"]:ago(days), [date + ".lte"]:ago(10), sort_by:sort, "vote_count.gte":votes,
+        ...(indian && {with_origin_country:"IN"}), ...(type === "tv" && {without_genres:NOT_SERIES})}).catch(() => ({results:[]}));
+      const found = d.results.filter(x => x.backdrop_path && x.poster_path).map(x => ({...x, _kind:type}));
+      if (found.length) return found;
+    }
+    return [];
+  };
+  const lists = await Promise.all([
+    Promise.all([pick("movie", true, "popularity.desc", 5), pick("tv", true, "popularity.desc", 3)]).then(([a,b]) => a.concat(b).sort((x,y) => y.popularity - x.popularity)),
+    pick("movie", false, "popularity.desc", 50),
+    pick("movie", true, "vote_average.desc", 25),
+    pick("tv", true, "vote_average.desc", 5),
+    Promise.all([pick("tv", false, "popularity.desc", 50), pick("movie", false, "vote_average.desc", 200)]).then(([a,b]) => a.concat(b).sort((x,y) => y.vote_average - x.vote_average))
   ]);
+  const tags = ["NEW IN INDIA", "GLOBAL HIT", "TOP RATED INDIAN", "INDIAN SERIES", "WORLD'S BEST"];
   const used = new Set();
-  const picks = [[india,"POPULAR IN INDIA"], [world,"POPULAR GLOBALLY"], [latest,"LATEST RELEASE"], [india,"POPULAR IN INDIA"], [world,"POPULAR GLOBALLY"]].map(([l, tag]) => {
-    const m = l.find(x => !used.has(x.id));
-    if (m) used.add(m.id);
-    return m && {...m, tag};
-  }).filter(Boolean);
+  const picks = lists.map((list, i) => { const m = list.find(x => !used.has(x._kind + x.id)); if (m) used.add(m._kind + m.id); return m && {...m, tag:tags[i]}; }).filter(Boolean);
   const full = await Promise.all(picks.map(async p => {
     const d = await get(`/${p._kind}/${p.id}`, extras).catch(() => p);
     return {...d, _kind:p._kind, tag:p.tag, title:d.title || d.name, release_date:d.release_date || d.first_air_date};
@@ -1563,9 +1572,7 @@ function extra(m) {
 }
 const chip = (href, pic, name, sub) => `<div class="pw"><a class="pc" href="${href}"><span class="art">${pic ? `<img src="${tm(pic,"w342")}" alt="">` : ""}</span><b>${esc(name)}</b><small>${esc(sub)}</small></a></div>`;
 const asTitle = x => x.media_type === "tv" || x._kind === "tv" ? {...x, _kind:"tv", title:x.name, release_date:x.first_air_date} : {...x, _kind:"movie"};
-const STAR_ALIAS = {srk:"Shah Rukh Khan", sarukh:"Shah Rukh Khan", sharukh:"Shah Rukh Khan", shahrukh:"Shah Rukh Khan", sarukhkhan:"Shah Rukh Khan", sharukhkhan:"Shah Rukh Khan", shahrukhkhan:"Shah Rukh Khan", salman:"Salman Khan", salmankhan:"Salman Khan", amir:"Aamir Khan", aamir:"Aamir Khan", amirkhan:"Aamir Khan", ranbir:"Ranbir Kapoor", ranveer:"Ranveer Singh", hritik:"Hrithik Roshan", hrithik:"Hrithik Roshan", akshay:"Akshay Kumar", ajay:"Ajay Devgn", deepika:"Deepika Padukone", alia:"Alia Bhatt", kartik:"Kartik Aaryan", vicky:"Vicky Kaushal"};
 async function findAll(t) {
-  t = STAR_ALIAS[t.toLowerCase().replace(/[^a-z]/g, "")] || t;
   const [multi, studios] = await Promise.all([get("/search/multi", {query:t}), get("/search/company", {query:t}).catch(() => ({results:[]}))]);
   const titles = multi.results.filter(x => x.media_type !== "person").map(asTitle), people = multi.results.filter(x => x.media_type === "person"), co = studios.results.slice(0,6);
   const block = (name, h) => h ? `<h4>${esc(name)}</h4>${h}` : "";
