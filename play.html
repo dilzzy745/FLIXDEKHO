@@ -55,8 +55,6 @@ main{max-width:1200px;margin:auto;padding:0 0 60px;display:flex;flex-direction:c
 /* ---------- fullscreen / landscape (your concept) ---------- */
 .stage:fullscreen{max-height:none;aspect-ratio:auto;width:100vw;height:100vh}
 .stage:-webkit-full-screen{max-height:none;aspect-ratio:auto;width:100vw;height:100vh}
-.stage.rotated{position:fixed;inset:0;width:100vw;height:100vh;max-height:none;z-index:9999;background:#000;aspect-ratio:auto}
-.stage.rotated iframe{transform:rotate(90deg);transform-origin:center center;width:100vh;height:100vw;left:50%;top:50%;margin-left:-50vh;margin-top:-50vw}
 @media(min-width:1024px){
   .stage{max-height:70vh}
 }
@@ -122,6 +120,14 @@ main{max-width:1200px;margin:auto;padding:0 0 60px;display:flex;flex-direction:c
 
 .note{font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
 .err{padding:20px;margin:0 clamp(14px,4vw,28px);border:1px solid #f5550555;border-radius:12px;background:#f5550514;color:#ffb08a;font-size:14px;overflow-wrap:anywhere}
+.stage.rotated{position:fixed;inset:0;width:100%;height:100%;max-height:none;z-index:9999;aspect-ratio:auto}
+.fs-btn.floating{position:fixed;top:10px;right:10px;bottom:auto;z-index:10000;width:38px;padding:0}
+.fs-btn.floating span{display:none}
+
+@media (orientation:portrait){
+  .stage.rotated iframe{inset:auto;left:50%;top:50%;width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
+  .fs-btn.floating,.fs-btn.floating:hover,.fs-btn.floating:active{top:auto;bottom:10px;transform:rotate(90deg)}
+}
 </style>
 </head>
 <body>
@@ -281,66 +287,71 @@ function play() {
 }
 
 /* ---------- fullscreen + landscape rotation (your concept) ---------- */
+async function lockLandscape() {
+  try {
+    await screen.orientation.lock("landscape");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function enterFullscreen() {
   const stage = $("#stage");
   try {
     if (stage.requestFullscreen) await stage.requestFullscreen();
     else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen();
   } catch {}
-  try {
-    if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape");
-  } catch {}
-  if (window.innerHeight > window.innerWidth && window.innerWidth < 768) {
+
+  const locked = await lockLandscape();
+
+  // CSS rotation is only a backup for phones that can't lock (e.g. iPhone)
+  if (!locked && matchMedia("(pointer: coarse)").matches) {
     stage.classList.add("rotated");
     state.rotated = true;
   }
 }
 
+function resetRotation() {
+  $("#stage").classList.remove("rotated");
+  state.rotated = false;
+  try { screen.orientation.unlock(); } catch {}
+}
+
 function exitFullscreen() {
-  const stage = $("#stage");
-  if (stage.classList.contains("rotated")) {
-    stage.classList.remove("rotated");
-    state.rotated = false;
-  }
+  resetRotation();
   try {
     if (document.fullscreenElement) document.exitFullscreen();
     else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
-  } catch {}
-  try {
-    if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
   } catch {}
 }
 
 function updateFsButton(on) {
   const btn = $("#fsBtn");
-  if (!btn) return;
-  const span = btn.querySelector("span");
-  if (span) span.textContent = on ? "Exit Fullscreen" : "Fullscreen";
+  btn.querySelector("span").textContent = on ? "Exit Fullscreen" : "Fullscreen";
   btn.setAttribute("aria-label", on ? "Exit fullscreen" : "Fullscreen");
+  btn.classList.toggle("floating", on && state.rotated);
 }
 
-$("#fsBtn").addEventListener("click", () => {
-  const stage = $("#stage");
+$("#fsBtn").addEventListener("click", async () => {
   const inFs = document.fullscreenElement || document.webkitFullscreenElement || state.rotated;
   if (inFs) {
     exitFullscreen();
     updateFsButton(false);
   } else {
-    enterFullscreen().then(() => updateFsButton(true));
+    await enterFullscreen();
+    updateFsButton(true);
   }
 });
 
-document.addEventListener("fullscreenchange", () => {
-  const stage = $("#stage");
-  const fs = !!document.fullscreenElement;
-  stage.classList.toggle("rotated", false);
-  state.rotated = false;
-  updateFsButton(fs);
-});
-document.addEventListener("webkitfullscreenchange", () => {
-  const fs = !!document.webkitFullscreenElement;
-  updateFsButton(fs);
-});
+function onFsChange() {
+  const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  if (on) lockLandscape(); // also covers the video player's own fullscreen button
+  else resetRotation();
+  updateFsButton(on);
+}
+document.addEventListener("fullscreenchange", onFsChange);
+document.addEventListener("webkitfullscreenchange", onFsChange);
 
 function renderServers() {
   // Indian content (movies + web series) → Vidrift first, then rest in natural order
