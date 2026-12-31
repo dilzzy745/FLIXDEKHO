@@ -742,12 +742,7 @@ applyTheme();
 .ep1 .nm img{width:auto!important;height:100%!important;max-width:65%;object-fit:contain;object-position:left}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Knewave&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="footer.css"><style>
-.ny .shead h2{color:#ffcf4d}
-.ny .pw{position:relative;overflow:hidden;border-radius:10px}
-.ny .pw::after{content:"NEW YEAR";position:absolute;top:14px;right:-32px;width:118px;transform:rotate(45deg);background:linear-gradient(90deg,#e50914,#ff8a00);color:#fff;font:800 10px/20px system-ui,sans-serif;letter-spacing:1px;text-align:center;box-shadow:0 2px 8px #0008;pointer-events:none;z-index:5}
-#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483647;background:radial-gradient(ellipse at 50% 30%,#0a1030b0,#000000c8);transition:none}
-</style></head><body>
+<link rel="stylesheet" href="footer.css"></head><body>
 <header>
   <button class="menu" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
   <a href="index.html" class="brand" aria-label="FlixDekho"><img src="https://imgh.in/host/lmrolx" alt="FlixDekho"></a>
@@ -1208,21 +1203,6 @@ async function filled(first, id, map = x => x) {
   for (const m of first) { if (out.length >= 14) break; if (!out.some(x => href(x) === href(m))) out.push(m); }
   return out.slice(0, 24);
 }
-/* NEW YEAR SPECIAL: switches itself off after 3 January 2027 (India time) */
-const NY_END = Date.parse("2027-01-04T00:00:00+05:30");
-const NY = () => Date.now() < NY_END;
-async function newYear(run) {
-  const picks = [["King","hi"],["Avengers: Doomsday","en"],["Dhurandhar: The Revenge","hi"],["Ramayana: Part One","hi"],["Spider-Man: Brand New Day","en"],["The Odyssey","en"],["Jailer 2","ta"],["Drishyam 3","hi"],["Border 2","hi"]];
-  const found = await Promise.all(picks.map(async ([q,lang]) => {
-    const d = await get("/search/movie", {query:q, primary_release_year:2026}).catch(() => null);
-    const list = (d?.results || []).filter(m => m.poster_path && m.original_language === lang);
-    const m = list.find(x => x.title.toLowerCase() === q.toLowerCase()) || list[0];
-    return m && {...m, _kind:"movie"};
-  }));
-  const items = found.filter(Boolean);
-  const html = items.length ? strip("🎆 New Year Special: 2026 Blockbusters", items.map(m => card(m)).join(""), "", "newyear").replace('class="sec"', 'class="sec ny"') : "";
-  replaceSection("newyear", html, run);
-}
 async function home(run) {
   shown.clear();
   const specs = [
@@ -1236,11 +1216,9 @@ async function home(run) {
   ];
   const streaming = "Streaming in " + new Intl.DisplayNames(["en"],{type:"region"}).of(REGION);
   const pinned = [["ott",streaming], ["popindia",SECTIONS.popindia[0]], ["latest",SECTIONS.latest[0]]];
-  if (NY()) pinned.unshift(["newyear","🎆 New Year Special: 2026 Blockbusters"]);
   const order = [specs[0], ...pinned, ...specs.slice(1)]; /* fixed page order */
   $("#app").innerHTML = heroSkeleton() + order.map(([id,title])=>sectionSkeleton(title,id)).join("");
   weave();
-  if (NY()) newYear(run);
   SPOTS.slice(0, 2).forEach(load_ => load_().catch(() => {}));
   providers()
     .then(all => replaceSection("ott", strip(streaming, all.slice(0,16).map(tile).join(""), "otts", "ott"), run))
@@ -1929,56 +1907,4 @@ html.light .flake{background:#345;box-shadow:none}
   if (location.hash === "#list") route();
 })();
 </script>
-<script>
-(() => {
-  if (!NY()) return;
-  const FW_END = Date.parse("2027-01-02T00:00:00+05:30"); /* fireworks: 1 January only */
-  setTimeout(() => { document.getElementById("s-newyear")?.remove(); }, Math.min(NY_END - Date.now(), 2e9));
-  if (Date.now() >= FW_END) return;
-  /* once per visitor; add ?fireworks to the address to test */
-  try { if (!location.search.includes("fireworks") && localStorage.getItem("fd_fw3")) return; localStorage.setItem("fd_fw3","1"); } catch {}
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const c = document.body.appendChild(Object.assign(document.createElement("canvas"), {id:"fw"})), x = c.getContext("2d");
-  const W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 2), S = Math.min(W, H) / 400;
-  c.width = W*d; c.height = H*d; x.scale(d,d);
-  const rnd = (a,b) => a + Math.random()*(b-a), N = calm ? 3 : 7;
-  const rockets = Array.from({length:N}, (_,i) => ({x:rnd(W*.15,W*.85), y:H, top:rnd(H*.2,H*.5), vx:rnd(-.7,.7), wait:i*90, hue:(i*67 + rnd(0,30))%360, type:i%3}));
-  let sparks = [], flash = [], t0, last;
-  const add = (px,py,vx,vy,hue,life,fade,size,light=62) => sparks.push({x:px,y:py,vx,vy,hue,life,fade,size,light});
-  function burst(r) {
-    const n = calm ? 70 : 150, power = rnd(5,7)*S;
-    flash.push({x:r.x, y:r.y, hue:r.hue, a:calm ? 0 : .7});
-    for (let i = 0; i < n; i++) {
-      const a = i/n*6.283 + rnd(-.04,.04), v = r.type === 1 ? power*.85 : power*Math.sqrt(Math.random());
-      const gold = r.type === 2;
-      add(r.x, r.y, Math.cos(a)*v, Math.sin(a)*v, gold ? 42 : r.hue, 1, gold ? rnd(.006,.009) : rnd(.01,.018), rnd(1.4,2.6));
-      if (i % 3 === 0) add(r.x, r.y, Math.cos(a)*v*.45, Math.sin(a)*v*.45, (r.hue+150)%360, 1, .016, 1.6, 75);
-    }
-  }
-  function draw(now) {
-    t0 ??= now; const k = Math.min((now - (last ?? now))/16.7, 3); last = now; const el = now - t0;
-    x.globalCompositeOperation = "destination-out"; x.fillStyle = `rgba(0,0,0,${1 - Math.pow(.78,k)})`; x.fillRect(0,0,W,H);
-    x.globalCompositeOperation = "lighter";
-    for (const r of rockets) {
-      if (r.done || el < r.wait) continue;
-      const v = Math.max((r.y - r.top)*.09, 9); r.y -= v*k; r.x += r.vx*k;
-      x.fillStyle = "#fff3c4"; x.beginPath(); x.arc(r.x, r.y, 2.8, 0, 7); x.fill();
-      add(r.x, r.y+5, rnd(-.6,.6), rnd(.5,2.5), 38, .8, .045, 1.5);
-      if (r.y - r.top < 8) { r.done = true; burst(r); }
-    }
-    for (const f of flash) { if (f.a <= .02) continue; const g = x.createRadialGradient(f.x,f.y,0,f.x,f.y,150*S); g.addColorStop(0,`hsla(${f.hue},100%,75%,${f.a*.5})`); g.addColorStop(1,"transparent"); x.fillStyle = g; x.fillRect(0,0,W,H); f.a *= Math.pow(.82,k); }
-    sparks = sparks.filter(s => s.life > 0);
-    for (const s of sparks) {
-      const drag = Math.pow(.965,k); s.vx *= drag; s.vy = s.vy*drag + .065*k;
-      const px = s.x, py = s.y; s.x += s.vx*k; s.y += s.vy*k; s.life -= s.fade*k;
-      const tw = s.life < .4 && Math.random() < .35 ? .15 : 1;
-      x.strokeStyle = `hsla(${s.hue},100%,${s.light + (s.life > .85 ? 30 : 0)}%,${Math.max(s.life,0)*tw})`; x.lineWidth = s.size; x.lineCap = "round";
-      x.beginPath(); x.moveTo(px,py); x.lineTo(s.x,s.y); x.stroke();
-    }
-    x.globalCompositeOperation = "source-over";
-    if (el > 1600) c.style.opacity = Math.max((2000 - el)/400, 0);
-    if (el < 2000) requestAnimationFrame(draw); else c.remove();
-  }
-  requestAnimationFrame(draw);
-})();
-</script></body></html>
+</body></html>
