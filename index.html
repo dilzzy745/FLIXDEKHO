@@ -763,7 +763,7 @@ const API_CACHE_STALE = 7 * 24 * 60 * 60 * 1000;
 const apiMemory = new Map(), apiPending = new Map();
 const apiUrl = (path, params={}) => "https://api.themoviedb.org/3" + path + (Object.keys(params).length ? "?" + new URLSearchParams(params) : "");
 async function fetchApi(url) {
-  const r = await fetch(via(url), {headers:{"Accept":"application/json"}});
+  const r = await fetch(via(url), {headers:{"Accept":"application/json"}, signal:AbortSignal.timeout?.(10000)});
   if (!r.ok) throw Error(r.status);
   const data = await r.json(), entry = {savedAt:Date.now(), data};
   apiMemory.set(url, entry);
@@ -1135,22 +1135,37 @@ function endless(run) {
   const end = document.createElement("div");
   $("#app").append(end);
   let next = 0, busy = false;
-  watcher = new IntersectionObserver(async ([e]) => {
-    if (!e.isIntersecting || busy) return;
+  const near = () => end.isConnected && end.getBoundingClientRect().top < innerHeight + 900;
+  async function more() {
+    if (busy || run !== page || !near()) return;
     busy = true;
-    end.innerHTML = skeleton();
-    const batch = [0,1,2].map(() => { const i = next++; return {k:keys[i % keys.length], round:Math.floor(i / keys.length)}; });
-    const data = await Promise.all(batch.map(({k,round}) => get(SECTIONS[k][1], {...SECTIONS[k][2], page:round % 20 + 1}).catch(() => ({results:[]}))));
-    if (run !== page) return;
-    const lists = [];
-    for (let i = 0; i < batch.length; i++) lists.push(await filled(data[i].results, batch[i].k));
-    if (run !== page) return;
-    end.insertAdjacentHTML("beforebegin", batch.map(({k,round},i) => row(SECTIONS[k][0], lists[i], false, k).replace(`id="s-${k}"`, `id="s-${k}-${round}"`)).join(""));
-    end.innerHTML = ""; busy = false; weave();
-    watcher.unobserve(end);
-    watcher.observe(end);
-  }, {rootMargin:"600px"});
-  watcher.observe(end);
+    const start = next; let ok = false;
+    try {
+      end.innerHTML = skeleton();
+      const batch = [0,1,2].map(() => { const i = next++; return {k:keys[i % keys.length], round:Math.floor(i / keys.length)}; });
+      const data = await Promise.all(batch.map(({k,round}) => get(SECTIONS[k][1], {...SECTIONS[k][2], page:round % 20 + 1}).catch(() => null)));
+      if (run !== page) return;
+      if (data.every(d => !d)) throw new Error("network");
+      const lists = [];
+      for (let i = 0; i < batch.length; i++) lists.push(await filled(data[i]?.results || [], batch[i].k));
+      if (run !== page) return;
+      end.insertAdjacentHTML("beforebegin", batch.map(({k,round},i) => lists[i].length ? row(SECTIONS[k][0], lists[i], false, k).replace(`id="s-${k}"`, `id="s-${k}-${round}"`) : "").join(""));
+      ok = true;
+      weave();
+    } catch (err) {
+      if (!ok) next = start;
+      console.warn("Loading more failed, retrying", err);
+    } finally {
+      end.innerHTML = ""; busy = false;
+      if (run === page) setTimeout(more, ok ? 200 : 3000);
+    }
+  }
+  const io = new IntersectionObserver(more, {rootMargin:"900px"});
+  let wait = 0;
+  const onScroll = () => { if (!wait) wait = setTimeout(() => { wait = 0; more(); }, 150); };
+  addEventListener("scroll", onScroll, {passive:true});
+  watcher = { disconnect() { io.disconnect(); removeEventListener("scroll", onScroll); } };
+  io.observe(end);
 }
 const sectionSkeleton = (title, id) => `<section id="s-${id}" class="sec md-loading" aria-label="Loading ${esc(title)}" aria-busy="true"><div class="md-skel-head md-skel-line"></div><div class="md-skel-track">${Array.from({length:7},(_,i)=>`<div class="md-skel-card"><i class="md-skel-poster"></i><i class="md-skel-line"></i><i class="md-skel-line short"></i></div>`).join("")}</div></section>`;
 const heroSkeleton = () => `<div class="md-hero-skel" aria-label="Loading featured titles"></div>`;
