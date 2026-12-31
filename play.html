@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FLIX Dekho | Play</title>
+<title>Match Dekho | Play</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
 <style>
 :root{--font:"Outfit",system-ui,sans-serif;--bg:#08090d;--card:#11151e;--line:#ffffff1c;--accent:#f55505;--muted:#9aa0b0;--ease:cubic-bezier(.22,1,.36,1)}
@@ -122,19 +122,13 @@ main{max-width:1200px;margin:auto;padding:0 0 60px;display:flex;flex-direction:c
 
 .note{font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
 .err{padding:20px;margin:0 clamp(14px,4vw,28px);border:1px solid #f5550555;border-radius:12px;background:#f5550514;color:#ffb08a;font-size:14px;overflow-wrap:anywhere}
-
-/* ---------- tap to unmute (vidrift) ---------- */
-#vr-unmute{display:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:35;
-  padding:9px 16px;border:0;border-radius:99px;background:#00d1b2;color:#00110d;font:700 13px var(--font);
-  box-shadow:0 6px 20px #00000066}
-#vr-unmute.show{display:inline-flex;align-items:center;gap:6px}
 </style>
 </head>
 <body>
 
 <header>
   <button class="menu" aria-label="Open menu"><i></i><i></i><i></i></button>
-  <a href="index.html" class="brand" aria-label="MatchDekho"><img src="https://imgh.in/host/lmrolx" alt="MatchDekho"></a>
+  <a href="index.html" class="brand" aria-label="MatchDekho"><img src="https://imgh.in/host/bfpz0q" alt="MatchDekho"></a>
   <nav class="desktop-nav"><a href="index.html">Home</a><a href="#now">In Cinemas</a><a href="#hindi">Hindi</a><a href="#action">Action</a><a href="#comedy">Comedy</a><a href="#list">My List</a></nav>
   <button class="offers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 2 3 3 4 0 0 4 3 3-3 3v4h-4l-3 3-3-3H5v-4l-3-3 3-3V5h4z"/><path d="m8 16 8-8"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="16" r="1"/></svg> Watch Free</button>
   <button class="profile" aria-label="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2"/><path d="M5.8 18.5c1.6-2.6 3.6-3.8 6.2-3.8s4.6 1.2 6.2 3.8"/></svg></button>
@@ -143,7 +137,6 @@ main{max-width:1200px;margin:auto;padding:0 0 60px;display:flex;flex-direction:c
 <main id="app">
   <div class="stage-wrap">
     <div class="stage" id="stage"><div class="loading"><div class="spinner"></div><span>Loading player…</span></div></div>
-    <button id="vr-unmute" type="button">🔊 Tap to enable sound</button>
     <button class="fs-btn" id="fsBtn" type="button" aria-label="Fullscreen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
       <span>Fullscreen</span>
@@ -172,8 +165,8 @@ const get = async (path, params = {}) => {
   return r.json();
 };
 
-/* Vidrift (stream 5) is the forced default for Indian web series (tv) */
-const VIDRIFT_ID = 5;
+/* Default server for Indian content: Vidrift (stream 5) */
+const INDIAN_DEFAULT_ID = 5;
 const INDIAN_LANGS = ["hi","ta","te","ml","kn","bn","mr","pa","gu","ur","or","as","sa","ks","sd","ne"];
 
 const state = {
@@ -188,7 +181,7 @@ const state = {
   rotated: false
 };
 
-/* 6 streams — Hindi first in array (default for everything except Indian web series) */
+/* 6 streams — Hindi first in array (default for everything except Indian content) */
 const STREAMS = [
   {
     n: 1, name: "Hindi", sandbox: true,
@@ -285,113 +278,7 @@ function play() {
       title="${esc(title)}"
     ></iframe>`;
   }
-  // Reset vidrift auto-audio state on every (re)load
-  if (state.stream === VIDRIFT_ID) vrAttach();
-  else vrReset();
 }
-
-/* ---------- VIDRIFT auto Hindi audio + unmute ---------- */
-const VR_EMBED = "https://embed.vidrift.net";
-const VR_HINDI_RE = /\b(hindi|हिन्दी|हिंदी|hin)\b/i;
-const VR_PREF_KEY = "vr:prefAudio";
-let vrState = null, vrSwitching = false, vrRetryTimer = null, vrGotState = false;
-
-function vrReset() {
-  vrState = null; vrSwitching = false; vrGotState = false;
-  clearInterval(vrRetryTimer);
-  const u = document.getElementById("vr-unmute");
-  if (u) u.classList.remove("show");
-}
-
-function vrSend(msg) {
-  const f = document.getElementById("matchPlayer");
-  if (!f || !f.contentWindow) return;
-  f.contentWindow.postMessage(msg, VR_EMBED);
-}
-
-function vrAttach() {
-  vrReset();
-  let n = 0;
-  clearInterval(vrRetryTimer);
-  vrRetryTimer = setInterval(() => {
-    if (vrGotState || n++ > 10) { clearInterval(vrRetryTimer); return; }
-    vrSend({ type: "vidrift:get-state" });
-  }, 700);
-  // kick off immediately once the iframe exists
-  setTimeout(() => vrSend({ type: "vidrift:get-state" }), 300);
-}
-
-function vrMaybeSwitchAudio(d) {
-  if (vrSwitching) return;
-  if (!Array.isArray(d.audios) || d.audios.length === 0) return;
-
-  const current = d.audios.find(a => a.value === d.audio);
-  if (current && VR_HINDI_RE.test(current.label)) return; // already Hindi
-
-  const prefs = JSON.parse(localStorage.getItem(VR_PREF_KEY) || "{}");
-  const saved = prefs[d.tmdbId];
-  let target = null;
-  if (saved && d.audios.some(a => a.value === saved)) target = saved;
-  if (!target) {
-    const hindi = d.audios.find(a => VR_HINDI_RE.test(a.label));
-    if (hindi) target = hindi.value;
-  }
-  if (!target || target === d.audio) return;
-
-  vrSwitching = true;
-  vrSend({ type: "vidrift:set", audio: target });
-  setTimeout(() => { vrSwitching = false; }, 1200);
-  prefs[d.tmdbId] = target;
-  localStorage.setItem(VR_PREF_KEY, JSON.stringify(prefs));
-}
-
-window.addEventListener("message", (e) => {
-  if (e.origin !== VR_EMBED) return;
-  if (state.stream !== VIDRIFT_ID) return; // only act when Vidrift is active
-  const d = e.data || {};
-
-  if (d.type === "vidrift:state") {
-    vrGotState = true;
-    vrState = d;
-
-    // 1) audio -> Hindi if available
-    vrMaybeSwitchAudio(d);
-
-    // 2) unmute if the browser started it muted
-    if (d.muted) {
-      vrSend({ type: "vidrift:set", muted: false, volume: 1 });
-    } else {
-      const u = document.getElementById("vr-unmute");
-      if (u) u.classList.remove("show");
-    }
-    return;
-  }
-
-  if (d.type === "vidrift:episode") {
-    // episode swapped inside the player -> re-arm
-    vrSwitching = false; vrGotState = false;
-    vrSend({ type: "vidrift:get-state" });
-    return;
-  }
-
-  if (d.type === "vidrift:command-error") {
-    vrSwitching = false;
-    // mobile browsers need a tap inside the player before unmuting
-    if (d.field === "muted" && d.reason === "click-required") {
-      const u = document.getElementById("vr-unmute");
-      if (u) u.classList.add("show");
-    }
-    return;
-  }
-});
-
-document.getElementById("vr-unmute").addEventListener("click", () => {
-  vrSend({ type: "vidrift:set", muted: false, volume: 1 });
-  // also nudge a fresh state so we can confirm
-  setTimeout(() => vrSend({ type: "vidrift:get-state" }), 400);
-  const u = document.getElementById("vr-unmute");
-  if (u) u.classList.remove("show");
-});
 
 /* ---------- fullscreen + landscape rotation (your concept) ---------- */
 async function enterFullscreen() {
@@ -456,19 +343,12 @@ document.addEventListener("webkitfullscreenchange", () => {
 });
 
 function renderServers() {
-  // Indian WEB SERIES → Vidrift first, then rest in natural order
-  // Indian MOVIES → Hindi first, Vidrift second, then rest in natural order
-  // Non-Indian → natural order (Hindi first)
+  // Indian content (movies + web series) → Vidrift first, then rest in natural order
   let list = STREAMS;
-  if (state.type === "tv" && state.indian) {
-    const vidrift = STREAMS.find(s => s.n === VIDRIFT_ID);
-    const rest = STREAMS.filter(s => s.n !== VIDRIFT_ID);
+  if (state.indian) {
+    const vidrift = STREAMS.find(s => s.n === INDIAN_DEFAULT_ID);
+    const rest = STREAMS.filter(s => s.n !== INDIAN_DEFAULT_ID);
     list = [vidrift, ...rest];
-  } else if (state.type === "movie" && state.indian) {
-    const hindi = STREAMS.find(s => s.n === 1);
-    const vidrift = STREAMS.find(s => s.n === VIDRIFT_ID);
-    const rest = STREAMS.filter(s => s.n !== 1 && s.n !== VIDRIFT_ID);
-    list = [hindi, vidrift, ...rest];
   }
   $("#servers").innerHTML = list.map(s => `
     <button class="srv ${s.n === state.stream ? "on" : ""}" data-n="${s.n}" type="button">
@@ -522,7 +402,7 @@ function epHref(season, episode) {
   u.set("id", String(state.id));
   u.set("season", String(season));
   u.set("episode", String(episode));
-  u.set("stream", String(state.indian ? VIDRIFT_ID : state.stream));
+  u.set("stream", String(state.indian ? INDIAN_DEFAULT_ID : state.stream));
   return "play.html?" + u.toString();
 }
 
@@ -578,13 +458,13 @@ async function boot() {
   if (!state.imdb) { try { state.imdb = (await get(`/${state.type}/${state.id}/external_ids`)).imdb_id || ""; } catch {} }
 
   state.indian = detectIndian(d);
-  // Only Indian WEB SERIES (tv) force Vidrift as default; movies + everything else default Hindi (1)
-  if (state.type === "tv" && state.indian) {
-    state.stream = VIDRIFT_ID;
+  if (state.indian) {
+    state.stream = INDIAN_DEFAULT_ID;
+    syncUrl();
   } else {
     state.stream = 1;
+    syncUrl();
   }
-  syncUrl();
 
   renderInfo(d);
   renderServers();
@@ -607,7 +487,7 @@ async function boot() {
       document.getElementById("seasonSel").onchange = e => {
         state.season = Number(e.target.value);
         state.episode = 1;
-        if (state.indian) state.stream = VIDRIFT_ID;
+        if (state.indian) state.stream = INDIAN_DEFAULT_ID;
         syncUrl();
         renderServers();
         play();
