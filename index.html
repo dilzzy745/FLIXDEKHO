@@ -928,7 +928,7 @@ async function forYou(run) {
   const q = {sort_by:"popularity.desc", ...(lang && {with_original_language:lang}), ...(genre && {with_genres:genre.slice(1)})};
   const d = await get(score("tv") > 2 ? "/discover/tv" : "/discover/movie", q);
   const items = d.results.map(x => x.name ? tvItem(x) : x);
-  if (run === page) document.getElementById("s-top")?.insertAdjacentHTML("afterend", row("Picked for you", items, false, "you"));
+  if (run === page) (document.getElementById("s-recent") || document.getElementById("s-now"))?.insertAdjacentHTML("beforebegin", row("Picked for you", items, false, "you"));
 }
 const tabAvatar = () => { const pic = load("avatar", ""), svg = document.querySelector('[data-tab="list"] svg, [data-tab="list"] img'); if (pic && svg) svg.outerHTML = `<img class="me-av-tab" src="${pic}" alt="">`; };
 function profile() {
@@ -1118,9 +1118,9 @@ const spotSkeleton = `<div class="md-skel-head md-skel-line"></div><div class="s
 function weave() {
   if (!$("#app").querySelector("[data-spot]")) usedCards.clear();
   let count = 0, n = 0;
-  [...$("#app").querySelectorAll("section.sec")].forEach(el => {
+  [...$("#app").querySelectorAll("section.sec:not(#s-you):not(#s-recent)")].forEach(el => {
     if (el.dataset.spot !== undefined) { count = 0; n = Number(el.dataset.spot) + 1; return; }
-    if (++count < (n ? 4 : 2) || el.nextElementSibling?.dataset.spot !== undefined || load("plain", 0)) return;
+    if (++count < (n ? 4 : 2) || ["s-ott","s-popindia","s-latest"].includes(el.nextElementSibling?.id) || el.nextElementSibling?.dataset.spot !== undefined || load("plain", 0)) return;
     el.insertAdjacentHTML("afterend", `<section class="sec sp md-loading" data-spot="${n++}" aria-busy="true">${spotSkeleton}</section>`);
     spotWatcher.observe(el.nextElementSibling);
     count = 0;
@@ -1189,9 +1189,18 @@ async function home(run) {
     ["series","Popular TV & web series",()=>get("/trending/tv/week")],
     ["indianseries","Indian web series",()=>get("/discover/tv",{with_origin_country:"IN",sort_by:"popularity.desc"})]
   ];
-  $("#app").innerHTML = heroSkeleton() + specs.map(([id,title])=>sectionSkeleton(title,id)).join("");
+  const streaming = "Streaming in " + new Intl.DisplayNames(["en"],{type:"region"}).of(REGION);
+  const pinned = [["ott",streaming], ["popindia",SECTIONS.popindia[0]], ["latest",SECTIONS.latest[0]]];
+  const order = [specs[0], ...pinned, ...specs.slice(1)]; /* fixed page order */
+  $("#app").innerHTML = heroSkeleton() + order.map(([id,title])=>sectionSkeleton(title,id)).join("");
   weave();
   SPOTS.slice(0, 2).forEach(load_ => load_().catch(() => {}));
+  providers()
+    .then(all => replaceSection("ott", strip(streaming, all.slice(0,16).map(tile).join(""), "otts", "ott"), run))
+    .catch(() => replaceSection("ott", "", run));
+  ["popindia","latest"].forEach(k => get(SECTIONS[k][1], SECTIONS[k][2])
+    .then(d => replaceSection(k, row(SECTIONS[k][0], d.results.filter(m => m.poster_path).slice(0,20), false, k), run))
+    .catch(() => replaceSection(k, "", run)));
   const tasks = specs.map(async ([id,title,fetcher]) => {
     try {
       const data = await fetcher();
@@ -1227,20 +1236,8 @@ async function home(run) {
   rails(); jump();
   forYou(run).catch(() => {});
   const recent = read("recent");
-  if (recent.length) document.getElementById("s-top")?.insertAdjacentHTML("afterend", row("Recently viewed", recent));
+  if (recent.length) document.getElementById("s-now")?.insertAdjacentHTML("beforebegin", row("Recently viewed", recent, false, "recent"));
   if (window.IntersectionObserver) { setTimeout(() => run === page && weave(), 300); endless(run); }
-  const addIndian = async () => {
-    const ids = ["latest","popindia"];
-    const data = await Promise.all(ids.map(k => get(SECTIONS[k][1], SECTIONS[k][2]).catch(() => ({results:[]}))));
-    const after = document.getElementById("s-ott") || document.getElementById("s-top");
-    if (run !== page || !after || document.getElementById("s-latest")) return;
-    after.insertAdjacentHTML("afterend", ids.map((k,i) => row(SECTIONS[k][0], data[i].results.filter(m => m.poster_path).slice(0,20), false, k)).join(""));
-  };
-  providers().then(all => {
-    if (run !== page) return;
-    const topSection = document.getElementById("s-top");
-    if (topSection && !document.getElementById("s-ott")) topSection.insertAdjacentHTML("afterend", strip("Streaming in " + new Intl.DisplayNames(["en"],{type:"region"}).of(REGION), all.slice(0,16).map(tile).join(""), "otts", "ott"));
-  }).catch(() => {}).then(addIndian);
 }
 const player = key => location.protocol === "file:"
   ? `<div class="box">The player works only on a hosted site. <a style="color:#f55505" href="https://www.youtube.com/watch?v=${encodeURIComponent(key)}" target="_blank" rel="noopener">Watch the trailer on YouTube</a></div>`
