@@ -204,7 +204,7 @@ const STREAMS = [
         : `https://bingeapi.st/embed/movie/${id}`
   },
   {
-    n: 3, name: "Screenscape", sandbox: true,
+    n: 3, name: "ScreenPlay", sandbox: true,
     url: ({ type, id, season, episode }) =>
       `https://web.screenscape.fun/embed?tmdb=${id}&type=${type === "tv" ? "tv" : "movie"}&s=${season}&e=${episode}&autoplay=true`
   },
@@ -216,7 +216,7 @@ const STREAMS = [
         : `https://nxsha.space/embed/movie/${id}?color=netflix`
   },
   {
-    n: 5, name: "Vidrift", sandbox: false,
+    n: 5, name: "Best", sandbox: false,
     url: ({ type, id, season, episode }) =>
       type === "tv"
         ? `https://embed.vidrift.net/embed/tv/${id}/${season}/${episode}`
