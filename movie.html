@@ -10,7 +10,7 @@
   } }; })();
 </script>
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Movie trailer, cast and where to watch | FlixDekho</title><meta name="description" content="See the trailer, cast, rating and streaming options for this movie on FlixDekho."><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="https://flixdekho.in/movie.html"><link rel="icon" href="https://imgh.in/host/lmrolx"><meta name="theme-color" content="#08090d"><meta property="og:type" content="website"><meta property="og:site_name" content="FlixDekho"><meta property="og:locale" content="en_IN"><meta property="og:title" content="Movie trailer, cast and where to watch | FlixDekho"><meta property="og:description" content="See the trailer, cast, rating and streaming options for this movie on FlixDekho."><meta property="og:url" content="https://flixdekho.in/movie.html"><meta property="og:image" content="https://imgh.in/host/lmrolx"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Movie trailer, cast and where to watch | FlixDekho"><meta name="twitter:description" content="See the trailer, cast, rating and streaming options for this movie on FlixDekho."><meta name="twitter:image" content="https://imgh.in/host/lmrolx">
+<title>Movie trailer, cast and where to watch | FlixDekho</title><link rel="icon" href="/favicon.ico" sizes="any"><meta name="description" content="See the trailer, cast, rating and streaming options for this movie on FlixDekho."><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="https://flixdekho.in/movie.html"><meta name="theme-color" content="#08090d"><meta property="og:type" content="website"><meta property="og:site_name" content="FlixDekho"><meta property="og:locale" content="en_IN"><meta property="og:title" content="Movie trailer, cast and where to watch | FlixDekho"><meta property="og:description" content="See the trailer, cast, rating and streaming options for this movie on FlixDekho."><meta property="og:url" content="https://flixdekho.in/movie.html"><meta property="og:image" content="https://imgh.in/host/lmrolx"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Movie trailer, cast and where to watch | FlixDekho"><meta name="twitter:description" content="See the trailer, cast, rating and streaming options for this movie on FlixDekho."><meta name="twitter:image" content="https://imgh.in/host/lmrolx">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>if (window.tailwind) tailwind.config = {corePlugins:{preflight:false}};</script>
@@ -1477,7 +1477,7 @@ function route() {
   if (plat || h === "otts") return ottPage(run, plat?.[1]).catch(fail);
   const tv = h.match(/^tv\/(\d+)$/);
   if (tv) return tvShow(tv[1], run).catch(fail);
-  if (h === "list") { return profile(); }
+  if (h === "list") { return location.replace("index.html#list"); } /* one shared profile: the home page one */
   if (false) { plain(row("My list", read("list")) || '<p class="live">Your list is empty. Add a movie from the home page.</p>'); return rails(); }
   (/^\d+$/.test(h) ? movie(h, run) : home(run)).catch(fail);
 }
