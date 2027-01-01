@@ -13,6 +13,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FlixDekho: Watch Movie , Web Series &amp; Hit Indian Movies</title><link rel="icon" href="/favicon.ico" sizes="any"><meta name="description" content="Discover Hindi, Hollywood and South movies and web series on FlixDekho. Watch trailers, check cast and ratings, and find where to stream in India."><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="https://flixdekho.in/"><meta name="theme-color" content="#08090d"><meta property="og:type" content="website"><meta property="og:site_name" content="FlixDekho"><meta property="og:locale" content="en_IN"><meta property="og:title" content="FlixDekho: Movie Trailers, Web Series &amp; Where to Watch in India"><meta property="og:description" content="Discover Hindi, Hollywood and South movies and web series on FlixDekho. Watch trailers, check cast and ratings, and find where to stream in India."><meta property="og:url" content="https://flixdekho.in/"><meta property="og:image" content="https://imgh.in/host/lmrolx"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="FlixDekho: Movie Trailers, Web Series &amp; Where to Watch in India"><meta name="twitter:description" content="Discover Hindi, Hollywood and South movies and web series on FlixDekho. Watch trailers, check cast and ratings, and find where to stream in India."><meta name="twitter:image" content="https://imgh.in/host/lmrolx"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "name": "FlixDekho", "url": "https://flixdekho.in/", "logo": "https://imgh.in/host/lmrolx", "email": "contact@flixdekho.in"}, {"@type": "WebSite", "name": "FlixDekho", "url": "https://flixdekho.in/", "inLanguage": "en-IN"}]}</script>
 
+  
+  
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>if (window.tailwind) tailwind.config = {corePlugins:{preflight:false}};</script>
@@ -702,8 +704,6 @@ header{z-index:40}#find{z-index:35;padding-top:80px}.tabs{z-index:45}.scrim{z-in
 </style>
 <style>
 :root{--acc:#f55505;--bg:#08090d}
-html.light{filter:invert(1) hue-rotate(180deg);background:var(--bg)}
-html.light :is(img,iframe,video,[style*="--img"]){filter:invert(1) hue-rotate(180deg)}
 html.square .pc .art,html.square .pc .art img{border-radius:3px!important}
 .sp.hub{padding-top:130px!important}.sp.hub .spc{flex-basis:clamp(145px,19vw,240px)}
 @media(max-width:700px){.sp.hub{padding-top:38vw!important}.sp.hub .sp-bg{height:82vw}}
@@ -719,12 +719,11 @@ html.square .pc .art,html.square .pc .art img{border-radius:3px!important}
 .me-th{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
 .me-th button{height:58px;border:2px solid #ffffff25;border-radius:10px;font:600 10px var(--font);color:#fff;cursor:pointer}
 .me-th button.on{border-color:#fff}
-html.light .me-th button{filter:invert(1) hue-rotate(180deg)}
 .me-av-tab{width:22px;height:22px;border-radius:50%;object-fit:cover}
 </style>
 <script>
 const HUES={Ruby:355,Ember:20,Amber:35,Gold:48,Lime:85,Emerald:145,Teal:170,Cyan:188,Sky:203,Blue:220,Indigo:245,Violet:268,Magenta:310,Rose:338};
-const THEMES=Object.entries(HUES).flatMap(([n,h])=>[["Dark",30,7],["Black",0,0],["Deep",55,11],["Snow",45,5]].map(([mode,sat,l])=>({id:n+" "+mode,acc:`hsl(${h} 92% ${mode==="Snow"?58:52}%)`,bg:`hsl(${h} ${sat}% ${l}%)`,light:mode==="Snow"})));
+const THEMES=Object.entries(HUES).flatMap(([n,h])=>[["Dark",30,7],["Black",0,0],["Deep",55,11],["Snow",45,5]].map(([mode,sat,l])=>({id:n+" "+mode,acc:`hsl(${h} 92% ${mode==="Snow"?58:52}%)`,bg:`hsl(${h} ${sat}% ${mode==="Snow"?97:l}%)`,light:mode==="Snow"})));
 function applyTheme(){let id,sq;try{id=localStorage.getItem("theme");sq=localStorage.getItem("square")}catch{}const r=document.documentElement,t=THEMES.find(x=>x.id===id);r.classList.toggle("square",!!sq);r.classList.toggle("light",!!t?.light);if(t){r.style.setProperty("--acc",t.acc);r.style.setProperty("--bg",t.bg)}}
 applyTheme();
 </script>
@@ -1632,7 +1631,6 @@ route();
 .me .sec{margin-top:0!important;margin-bottom:22px!important}
 .me-file{position:absolute;width:1px;height:1px;opacity:0}
 .vip{margin:0 4% 22px;padding:18px;border-radius:20px;color:#2b1c00;background:linear-gradient(120deg,#8a6416,#f6d77a 35%,#fff3c4 50%,#d7a93a 70%,#8a6416);box-shadow:0 18px 40px -20px #f6d77a}
-html.light .vip,html.light .me-av[style*="url"],html.light .me-av-tab{filter:invert(1) hue-rotate(180deg)}
 .vip b{font:800 20px var(--font)}.vip div{display:flex;gap:22px;margin-top:12px;font:600 12px var(--font)}.vip div strong{display:block;font-size:20px}
 .mode{display:flex;gap:8px;margin:0 4% 22px}.mode button{flex:1;padding:12px;border-radius:14px;border:1px solid #ffffff30;background:#ffffff0d;color:#fff;font:700 13px var(--font);cursor:pointer}.mode button.on{background:var(--acc);border-color:var(--acc)}
 .flake{position:fixed;top:-12px;z-index:90;pointer-events:none;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:fall linear infinite}
@@ -1648,16 +1646,33 @@ html.light .flake{background:#345;box-shadow:none}
 (() => {
   const get_ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 
-  /* snowfall */
+  /* snowfall: layered flakes with wind */
+  let snowRaf = 0;
   const snow = () => {
-    document.querySelectorAll(".flake").forEach(f => f.remove());
-    if (!get_("snow", 0)) return;
-    for (let i = 0; i < 45; i++) {
-      const f = document.createElement("i"), size = 2 + Math.random() * 5;
-      f.className = "flake";
-      f.style.cssText = `left:${Math.random()*100}%;width:${size}px;height:${size}px;opacity:${.3+Math.random()*.6};animation-duration:${7+Math.random()*10}s;animation-delay:-${Math.random()*15}s`;
-      document.body.append(f);
-    }
+    cancelAnimationFrame(snowRaf); document.getElementById("snow")?.remove();
+    if (!get_("snow", 0) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const c = document.body.appendChild(Object.assign(document.createElement("canvas"), {id:"snow"})), x = c.getContext("2d");
+    c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90";
+    let W, H, last = 0;
+    const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; c.width = W*d; c.height = H*d; x.setTransform(d,0,0,d,0,0); };
+    size();
+    const sprite = rgb => { const s = document.createElement("canvas"); s.width = s.height = 32; const g = s.getContext("2d"), r = g.createRadialGradient(16,16,0,16,16,16); r.addColorStop(0,`rgba(${rgb},1)`); r.addColorStop(.45,`rgba(${rgb},.85)`); r.addColorStop(1,`rgba(${rgb},0)`); g.fillStyle = r; g.fillRect(0,0,32,32); return s; };
+    const white = sprite("255,255,255"), blue = sprite("120,150,190");
+    const flakes = Array.from({length:Math.min(Math.round(W/5), 220)}, () => { const z = Math.random()**2; return {x:Math.random()*W, y:Math.random()*H, z, r:1.5 + z*5 + Math.random(), v:.35 + z*1.5, p:Math.random()*6.28, f:.006 + Math.random()*.018}; });
+    const draw = now => {
+      if (W !== innerWidth || H !== innerHeight) size();
+      const k = Math.min((now - (last || now))/16.7, 3); last = now;
+      const wind = Math.sin(now/7000)*.6 + Math.sin(now/2300)*.25, img = document.documentElement.classList.contains("light") ? blue : white;
+      x.clearRect(0,0,W,H);
+      for (const s of flakes) {
+        s.p += s.f*k; s.y += s.v*k; s.x += (wind*(.3 + s.z) + Math.sin(s.p)*.35)*k;
+        if (s.y > H+10) { s.y = -10; s.x = Math.random()*W; }
+        s.x = (s.x + W) % W;
+        x.globalAlpha = .35 + s.z*.6; x.drawImage(img, s.x - s.r, s.y - s.r, s.r*2, s.r*2);
+      }
+      snowRaf = requestAnimationFrame(draw);
+    };
+    snowRaf = requestAnimationFrame(draw);
   };
   snow();
 
@@ -1981,4 +1996,170 @@ html.light .flake{background:#345;box-shadow:none}
   }
   requestAnimationFrame(draw);
 })();
-</script></body></html>
+</script><style id="light-theme">html.light{color-scheme:light}html.light body{color:#15161b}
+html.light body{color:rgba(25,25,25,1)}
+html.light .menu{color:rgba(8,8,8,1)}
+html.light .offers{border:1px solid rgba(0,0,0,0.251);background:rgba(0,0,0,0.122);color:rgba(20,31,60,1)}
+html.light .series{color:rgba(39,39,48,1)}
+html.light .versus{color:rgba(85,74,113,1)}
+html.light .versus:before,html.light .versus:after{background:linear-gradient(90deg, transparent, rgba(107,94,133,1))}
+html.light .status{color:rgba(51,49,56,1)}
+html.light .watch{background:linear-gradient(180deg, color-mix(in srgb, var(--c) 86%, rgba(0,0,0,1) 14%), var(--c))}
+html.light .watch:after{background:linear-gradient(105deg, transparent, rgba(0,0,0,0.55) 50%, transparent)}
+html.light .dot[data-t="result"] .bar{background:rgba(0,0,0,1)}
+html.light .dot{background:rgba(0,0,0,0.239)}
+html.light .dot.active{background:rgba(0,0,0,0.239)}
+html.light .dot .bar{background:rgba(0,0,0,0.851)}
+html.light .section-title{color:rgba(51,51,47,1)}
+html.light .card{border:1px solid rgba(244,244,244,1);background:rgba(244,244,244,1)}
+html.light .thumb:after{background:linear-gradient(transparent, rgba(244,244,244,0.502))}
+html.light .badge{background:rgba(14,15,19,1)}
+html.light .caption{color:rgba(116,113,104,1)}
+html.light .dialog{border:1px solid rgba(244,244,244,1);background:rgba(244,244,244,1);color:rgba(8,8,8,1)}
+html.light .close{color:rgba(8,8,8,1)}
+html.light .navlinks a{color:rgba(8,8,8,1)}
+html.light .drawer{background:linear-gradient(180deg, rgba(244,244,244,1), rgba(244,244,244,1) 45%);border-right:1px solid rgba(0,0,0,0.071)}
+html.light .dclose{background:rgba(0,0,0,0.063);color:rgba(8,8,8,1)}
+html.light .dclose:hover{background:rgba(0,0,0,0.11)}
+html.light .dr-search{background:rgba(0,0,0,0.051);border:1px solid rgba(0,0,0,0.071)}
+html.light .dr-search:focus-within{background:rgba(0,0,0,0.078)}
+html.light .dr-search svg{stroke:rgba(124,119,103,1)}
+html.light .dr-search input{color:rgba(8,8,8,1)}
+html.light .dr-item{color:rgba(40,38,32,1)}
+html.light .dr-item:hover{background:rgba(0,0,0,0.039)}
+html.light .dr-item:active{background:rgba(0,0,0,0.071)}
+html.light .dr-badge i{background:rgba(0,0,0,1)}
+html.light .dr-new{color:rgba(8,8,8,1)}
+html.light .dr-sub > div{border-left:1px solid rgba(0,0,0,0.078)}
+html.light .dr-sub-item{color:rgba(83,79,66,1)}
+html.light .dr-sub-item:hover,html.light .dr-sub-item:active{background:rgba(0,0,0,0.051);color:rgba(8,8,8,1)}
+html.light .dr-sep{background:rgba(0,0,0,0.071)}
+html.light .dr-res{color:rgba(30,29,25,1)}
+html.light .dr-res:hover,html.light .dr-res:active{background:rgba(0,0,0,0.051)}
+html.light .dr-res small{color:rgba(124,119,103,1)}
+html.light .dr-tag[data-t="result"]{background:rgba(11,10,8,1)}
+html.light .dr-empty{color:rgba(124,119,103,1)}
+html.light .dr-foot{border-top:1px solid rgba(0,0,0,0.071);background:rgba(244,244,244,1)}
+html.light .dr-legal a:hover{color:rgba(8,8,8,1)}
+@media (min-width: 768px){html.light .desktop-nav a{color:rgba(49,47,41,1)}
+html.light .desktop-nav a:hover,html.light .desktop-nav a:first-child{color:rgba(8,8,8,1)}
+html.light .profile{color:rgba(8,8,8,1)}
+html.light .series{color:rgba(89,84,75,1)}
+html.light .status{color:rgba(27,25,21,1)}
+html.light .dot{background:rgba(0,0,0,0.239)}
+html.light .dot.active{background:rgba(0,0,0,0.239)}
+html.light .arrow{color:rgba(8,8,8,1)}}
+html.light #football .live-rail > .arrow{color:rgba(8,8,8,1)}
+@media (min-width: 768px){html.light .dot{background:rgba(0,0,0,0.239)}
+html.light .dot .bar,html.light .dot[data-t] .bar{background:rgba(0,0,0,0.851)}}
+html.light .q{color:rgba(8,8,8,1);background:rgba(0,0,0,0.078);border:1px solid rgba(0,0,0,0.133)}
+html.light .alt{border:1px solid rgba(0,0,0,0.251);background:rgba(0,0,0,0.122);color:rgba(8,8,8,1)}
+html.light .thumb{background:rgba(244,244,244,1)}
+@media(min-width:768px){html.light .info .desc{color:rgba(56,53,46,1)}}
+html.light .box{background:rgba(244,244,244,1);border:1px solid rgba(244,244,244,1)}
+html.light .page input,html.light .page select,html.light .page textarea{background:rgba(244,244,244,1);color:rgba(8,8,8,1);border:1px solid rgba(244,244,244,1)}
+html.light .cast img{background:rgba(244,244,244,1)}
+html.light .tabs{background:rgba(244,244,244,0.949)}
+html.light .tabs button{color:rgba(124,119,103,1)}
+@media(orientation:portrait) and (max-width:1199px){html.light .tabs{border-top:1px solid rgba(0,0,0,0.078)}}
+@media(orientation:landscape) and (max-width:1199px){html.light .tabs{border-right:1px solid rgba(0,0,0,0.078)}}
+html.light #fq{color:rgba(8,8,8,1);background:rgba(244,244,244,1);border:1px solid rgba(0,0,0,0.133)}
+html.light .fhead button{color:rgba(8,8,8,1)}
+html.light #fmsg{color:rgba(124,119,103,1)}
+html.light .shead h2{color:rgba(8,8,8,1)}
+html.light .shead a{color:rgba(109,103,87,1)}
+html.light .pc{color:rgba(8,8,8,1)}
+html.light .pc .art{background:rgba(244,244,244,1)}
+html.light .pc small{color:rgba(124,119,103,1)}
+html.light .arr{border:1px solid rgba(0,0,0,0.2);color:rgba(8,8,8,1)}
+html.light .pc .art:after{border:1px solid rgba(0,0,0,0.349)}
+html.light #fq,html.light header .q{background:rgba(0,0,0,0.071);border:1px solid rgba(0,0,0,0.22)}
+html.light .facts div,html.light .glass{background:linear-gradient(145deg,rgba(0,0,0,0.078),rgba(0,0,0,0.02));border:1px solid rgba(0,0,0,0.169)}
+html.light .facts small,html.light .cast small{color:rgba(124,119,103,1)}
+html.light .pills span{border:1px solid rgba(0,0,0,0.251)}
+html.light .cast i{background:rgba(244,244,244,1)}
+html.light .mpage input,html.light .mpage select,html.light .mpage textarea{color:rgba(8,8,8,1);background:rgba(244,244,244,1);border:1px solid rgba(0,0,0,0.169)}
+html.light .pk{background:rgba(244,244,244,1);border:1px solid rgba(0,0,0,0.302)}
+html.light .pk small{color:rgba(109,103,87,1)}
+html.light .pk p{color:rgba(63,59,47,1)}
+html.light .white{background:rgba(0,0,0,1)}
+html.light .px{color:rgba(8,8,8,1)}
+html.light .sk i,html.light .sk u{background:linear-gradient(100deg,rgba(244,244,244,1) 35%,rgba(244,244,244,1) 50%,rgba(244,244,244,1) 65%) 0 0/300% 100%}
+html.light .ott{color:rgba(8,8,8,1)}
+html.light .meta{color:rgba(78,74,61,1)}
+html.light .story{color:rgba(33,31,24,1)}
+html.light .gen{color:rgba(124,119,103,1)}
+html.light .tthumb{background:rgba(244,244,244,1)}
+html.light .tthumb span{background:rgba(0,0,0,1)}
+html.light .prov a{color:rgba(63,59,47,1)}
+html.light .people span{background:rgba(244,244,244,1)}
+html.light .people small{color:rgba(124,119,103,1)}
+html.light .mv input,html.light .mv select,html.light .mv textarea{color:rgba(8,8,8,1);background:rgba(244,244,244,1);border-bottom:2px solid rgba(244,244,244,1)}
+html.light .mv #reviews .box{border-top:1px solid rgba(0,0,0,0.078)}
+html.light .ott img{border:2px solid rgba(0,0,0,1)}
+html.light .pc .art{background:linear-gradient(145deg,rgba(0,0,0,0.22),rgba(0,0,0,0.051) 45%,rgba(0,0,0,0.122))}
+html.light .ott,html.light .grid-o .ott{color:rgba(109,109,104,1)}
+html.light .ott i{background:linear-gradient(145deg,rgba(0,0,0,0.251),rgba(0,0,0,0.051) 45%,rgba(0,0,0,0.141))}
+html.light .ott i:after{background:linear-gradient(160deg,rgba(0,0,0,0.22),#fff0 45%)}
+html.light .mvp .meta>*,html.light .mvp .chips span{background:linear-gradient(145deg,rgba(0,0,0,0.141),rgba(0,0,0,0.039))}
+html.light .mvp .chips{color:rgba(63,59,47,1)}
+html.light .mvp .story{background:linear-gradient(145deg,rgba(0,0,0,0.09),rgba(0,0,0,0.024))}
+html.light .ep{color:rgba(8,8,8,1)}
+html.light .ep span{background:rgba(244,244,244,1)}
+html.light .ep span:after{background:linear-gradient(160deg,rgba(0,0,0,0.169),#fff0 40%)}
+html.light .ep small{color:rgba(109,103,87,1)}
+html.light .ep{border:1px solid rgba(0,0,0,0.078);background:rgba(244,244,244,1)}
+html.light .ep small{color:rgba(35,33,27,1)}
+html.light .season-select{border:1px solid rgba(0,0,0,0.145);background:rgba(244,244,244,1);color:rgba(8,8,8,1)}
+html.light .ep-skeleton{border:1px solid rgba(0,0,0,0.071);background:rgba(244,244,244,1)}
+html.light .ep-skeleton i,html.light .ep-skeleton span,html.light .universal-loader:before{background:linear-gradient(100deg,rgba(244,244,244,1) 35%,rgba(244,244,244,1) 50%,rgba(244,244,244,1) 65%)}
+html.light .universal-loader{color:rgba(66,61,50,1)}
+html.light .universal-loader:before{border:2px solid rgba(0,0,0,0.141)}
+html.light .md-skel-line{background:linear-gradient(105deg,rgba(244,244,244,1) 20%,rgba(244,244,244,1) 38%,rgba(244,244,244,1) 50%,rgba(244,244,244,1) 62%,rgba(244,244,244,1) 80%)}
+html.light .mv .dlrow{border:1px solid rgba(0,0,0,0.078);background:rgba(244,244,244,1);color:rgba(35,33,27,1)}
+html.light .dlrow .th{background:rgba(244,244,244,1)}
+html.light .tags a{border:1px solid rgba(0,0,0,0.11);background:rgba(244,244,244,1);color:rgba(35,33,27,1)}
+html.light .mv .dlrow{color:rgba(8,8,8,1)}
+html.light .dlrow b{color:rgba(8,8,8,1)}
+html.light .dlrow .ic{background:rgba(0,0,0,1)}
+html.light .people .logo img{background:rgba(0,0,0,1)}
+html.light .people span i{background:rgba(244,244,244,1)}
+html.light .mv .dlrow{background:rgba(244,244,244,1);border:1px solid rgba(0,0,0,0.141)}
+html.light .mv .dlrow:hover{border-color:rgba(0,0,0,0.333)}
+html.light .dlrow .ic{background:rgba(0,0,0,1)}
+html.light .dlrow small{color:rgba(93,87,72,1)}
+html.light .pc .art:after{border:1px solid rgba(0,0,0,0.333);background:linear-gradient(150deg,rgba(0,0,0,0.251),#fff0 45%)}
+html.light .sp>p{color:rgba(109,103,87,1)}
+html.light .sp-go{border:1px solid rgba(0,0,0,0.251);background:rgba(255,255,255,0.8);color:rgba(8,8,8,1)}
+html.light .sp-ban{color:rgba(8,8,8,1)}
+html.light .sp-ban strong small{color:rgba(8,8,8,1)}
+html.light .sp-ban em{background:rgba(0,0,0,1)}
+html.light .sp.rank .spc:after{color:rgba(8,8,8,1)}
+html.light .me-av{background:rgba(244,244,244,1) center/cover}
+html.light .me input[type=text]{border-bottom:1px solid rgba(0,0,0,0.251);color:rgba(8,8,8,1)}
+html.light .me-chips button{border:1px solid rgba(0,0,0,0.188);background:rgba(0,0,0,0.051);color:rgba(8,8,8,1)}
+html.light .sp.feat{background:var(--tint,rgba(244,244,244,1))}
+html.light .sp.feat .shead+p{color:rgba(8,8,8,0.69)}
+html.light .feat-all{background:rgba(0,0,0,1)}
+html.light .ep1 .art em{color:rgba(8,8,8,1)}
+html.light .ep1 .art em i{background:rgba(0,0,0,1)}
+html.light .mode button{border:1px solid rgba(0,0,0,0.188);background:rgba(0,0,0,0.051);color:rgba(8,8,8,1)}
+html.light #sg button{color:rgba(8,8,8,1)}
+html.light #sg mark{color:rgba(109,103,87,1)}
+html.light #sg i{color:rgba(109,103,87,1)}
+html.light #sg em{color:rgba(109,103,87,1)}
+html.light .md-skel-line,html.light .sk i,html.light .sk u,html.light .ep-skeleton i,html.light .ep-skeleton span{background:rgba(244,244,244,1)!important}
+html.light .md-skel-line,html.light .sk i,html.light .sk u,html.light .ep-skeleton i,html.light .ep-skeleton span,html.light .mdr-sk{background:color-mix(in srgb,rgba(0,0,0,1) 5%,var(--bg,rgba(255,255,255,1)))!important}
+html.light .pc .art{background:color-mix(in srgb,rgba(0,0,0,1) 5%,var(--bg,rgba(255,255,255,1)))}
+html.light .shead h2,html.light .sp .shead h2,html.light .sp.feat .shead h2,html.light .mvp h3,html.light .more h2{color:rgba(8,8,8,1)}
+html.light .md-skel-line,html.light .sk i,html.light .sk u,html.light .ep-skeleton i,html.light .ep-skeleton span{background:color-mix(in srgb,rgba(0,0,0,1) 8%,var(--bg,rgba(255,255,255,1)))!important}
+html.light .sp.feat .shead h2{color:rgba(8,8,8,1)}
+html.light .sp.feat.bolly{background:radial-gradient(ellipse 90% 55% at 50% 0,#ffb3473d,transparent 70%),repeating-conic-gradient(from 0deg at 50% -8%,rgba(0,0,0,0.051) 0 5deg,transparent 5deg 14deg),linear-gradient(165deg,#a3104f 0,#5b0a4a 45%,#22063a 100%)}
+html.light .me-av>span{background:rgba(0,0,0,1)}
+html.light .me .mode{background:rgba(0,0,0,0.051)}
+html.light .me .me-box{background:rgba(0,0,0,0.039);border:1px solid rgba(0,0,0,0.078)}
+html.light .me-now{color:rgba(109,103,87,1)}
+html.light .fx{background:rgba(255,255,255,1)!important;border-top:1px solid rgba(0,0,0,0.102)}
+html.light .fx nav a{color:rgba(62,59,49,1)}
+html.light .fx-t{border-top:1px solid rgba(0,0,0,0.078)}
+html.light .fx-t h2{color:rgba(94,90,77,1)}</style></body></html>
