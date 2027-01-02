@@ -741,7 +741,7 @@ const via = url => {
   return PROXY + target.pathname + target.search;
 };
 const REGION = "IN";
-const PROXY = "https://movie-proxy.dillzycreations.workers.dev/";
+const PROXY = "https://movie-vercel-seven.vercel.app/";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const img = (p, s, extra="") => p ? `--img:url(https://image.tmdb.org/t/p/${s}${p});${extra}` : extra;
